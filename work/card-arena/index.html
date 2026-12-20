@@ -117,7 +117,7 @@
         <li><a href="#scene" data-i="5"><span class="t">Scene and web build</span><span class="k">−10 draw calls</span></a></li>
         <li><a href="#naming" data-i="6"><span class="t">Naming validator</span><span class="k">11 rules in 18 ms</span></a></li>
         <li><a href="#readability" data-i="7"><span class="t">Card readability</span><span class="k">1.5% → 4.0% of the screen</span></a></li>
-        <li><a href="#unreal" data-i="8"><span class="t">Unreal port</span><span class="k">foil adds ~100 instructions</span></a></li>
+        <li><a href="#unreal" data-i="8"><span class="t">Unreal port</span><span class="k">100 draws → 1 per pass</span></a></li>
       </ol>
       <aside class="preview" aria-hidden="true">
         <picture><source type="image/avif" srcset="../../assets/img/card-arena/foil-after-640.avif 640w, ../../assets/img/card-arena/foil-after-1280.avif 1280w" sizes="34vw"><img src="../../assets/img/card-arena/foil-after-1280.webp" srcset="../../assets/img/card-arena/foil-after-640.webp 640w, ../../assets/img/card-arena/foil-after-1280.webp 1280w" sizes="34vw" width="1280" height="1440" alt="" loading="lazy" decoding="async" ></picture>
@@ -509,7 +509,15 @@ float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
             <tr><td>Foil core HLSL alone</td><td class="m">68</td><td class="m"></td><td class="m"></td><td>fxc SM5, 2 texture reads; dissolve core 26 and 1</td></tr>
           </tbody>
         </table></div>
-        <p class="fine">Compiles without warnings in fxc (SM5) and dxc (SM6), 0 errors in Unreal 5.9. Still to measure: draw calls for 100 cards, Custom Primitive Data against one dynamic instance per card.</p>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <caption>100 cards, each burning on its own timeline (Unreal 5.9 instancing stats)</caption>
+          <thead><tr><th><span class="visually-hidden">Per-card values</span></th><th class="m">Base pass</th><th class="m">Depth pass</th><th class="m">Shadow depth</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>One dynamic instance per card</td><td class="m">100</td><td class="m">100</td><td class="m">100</td><td>the naive port</td></tr>
+            <tr><td>Custom Primitive Data</td><td class="m"><strong>1</strong></td><td class="m"><strong>1</strong></td><td class="m"><strong>1</strong></td><td>same image; 100 mesh draw commands merged into one instanced draw per pass</td></tr>
+          </tbody>
+        </table></div>
+        <p class="fine">Compiles without warnings in fxc (SM5) and dxc (SM6), 0 errors in Unreal 5.9.</p>
       </section>
 
             <section class="chapter" id="credits" aria-labelledby="credits-title">
