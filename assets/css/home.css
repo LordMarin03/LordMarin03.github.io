@@ -1,0 +1,339 @@
+/* Home v2: un plató de Card Arena. Solo se carga en la home; tokens en site.css. */
+
+.home { background: var(--graphite); }
+
+/* ---------- 1. Plató (planos: mesa, titular, carta, brasas) ---------- */
+.scene { position: relative; height: 230svh; }
+.stage {
+  position: sticky; top: 0;
+  height: 100svh; min-height: 560px;
+  overflow: clip;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+.plate { position: absolute; inset: 0; z-index: 0; transform-origin: 50% 60%; will-change: transform; }
+.plate img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+/* Densidad solo donde está el texto (esquina inferior izquierda) y un velo inferior para fundir con la siguiente sección */
+.stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(130% 100% at 0% 100%, rgb(11 16 15 / 0.94) 0%, rgb(11 16 15 / 0.72) 40%, transparent 66%),
+    linear-gradient(to bottom, rgb(11 16 15 / 0.55), transparent 22%, transparent 78%, var(--graphite));
+}
+
+.scene-copy {
+  position: absolute; z-index: 2;
+  left: var(--gutter); right: var(--gutter); bottom: clamp(32px, 7svh, 88px);
+}
+.scene-role { font-size: var(--step-0); color: var(--ink-2); max-width: 36ch; }
+.scene-title {
+  font-size: clamp(3.2rem, 11.4vw, 12rem);
+  font-weight: 430;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+}
+.scene-title .a { display: block; font-size: 0.4em; letter-spacing: -0.035em; line-height: 1.1; margin-bottom: 0.08em; }
+.scene-title .b { display: block; white-space: nowrap; color: var(--brass); }
+.scene-copy { will-change: transform, opacity; }
+.scene-act { margin-top: clamp(var(--s5), 4svh, var(--s7)); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s6); }
+.scene-act .scene-role { max-width: 40ch; font-size: var(--step--1); line-height: 1.5; }
+
+/* La carta: el hueco la coloca; WebGL la pinta encima del titular */
+.card-slot {
+  position: absolute; z-index: 3;
+  height: min(74svh, 820px); aspect-ratio: 760 / 1061;
+  right: clamp(24px, 10.5vw, 220px); top: 52%;
+  transform: translateY(-47%);
+  pointer-events: none;
+}
+.card-slot img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.55)); }
+.scene.gl-ready .card-slot img { visibility: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+
+.scene-second {
+  position: absolute; z-index: 5; right: var(--gutter); bottom: clamp(32px, 9svh, 110px);
+  max-width: 14ch; text-align: right;
+  font-size: clamp(2rem, 4.6vw, 4.6rem); font-weight: 430; letter-spacing: -0.04em; line-height: 0.95;
+  opacity: 0;
+}
+.scene-second span { display: block; color: var(--brass); }
+.scene-note {
+  position: absolute; z-index: 5; right: var(--gutter); top: calc(var(--s5) + 2.6rem);
+  white-space: nowrap; text-align: right;
+  font-family: var(--mono); font-size: 0.68rem; line-height: 1.7; color: var(--ink-2);
+}
+
+/* ---------- 2. Cifra a tamaño cartel ---------- */
+.measure {
+  padding: clamp(var(--s9), 14vw, 220px) var(--gutter) clamp(var(--s8), 10vw, var(--s10));
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s5) clamp(var(--s6), 5vw, var(--s9));
+  align-items: end;
+}
+.measure-figure {
+  grid-column: 1 / -1;
+  display: flex; align-items: baseline; gap: 0.08em;
+  font-size: clamp(5.5rem, 23vw, 24rem); font-weight: 460; letter-spacing: -0.06em; line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.measure-figure .from { color: var(--ink-2); opacity: 0.72; }
+.measure-figure .arrow { font-weight: 300; font-size: 0.42em; color: var(--ink-2); opacity: 0.6; transform: translateY(-0.5em); }
+.measure-figure .to { color: var(--brass); }
+.measure-unit { font-size: var(--step-3); font-weight: 460; letter-spacing: -0.03em; line-height: 1.05; max-width: 16ch; }
+.measure-cond { margin-top: var(--s4); color: var(--ink-2); max-width: 46ch; }
+.measure-more { margin: 0; display: grid; gap: 0; align-self: end; }
+.measure-more div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); padding-block: var(--s4); border-top: 1px solid var(--line); }
+.measure-more dt { color: var(--ink-2); font-size: var(--step--1); }
+.measure-more dd { margin: 0; text-align: right; font-size: var(--step--1); color: var(--ink-2); max-width: 22ch; }
+.measure-more b { display: block; font-family: var(--mono); font-weight: 400; font-size: 1.05rem; color: var(--ink); }
+
+/* ---------- 3. La obra a sangre ---------- */
+.feature { position: relative; background: var(--felt); }
+.feature-shot { margin: 0; }
+.feature-shot { background: #07080d; overflow: clip; }
+.feature-shot img { width: 100%; height: auto; }
+.feature-copy {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s5) clamp(var(--s6), 6vw, var(--s10));
+  padding: clamp(var(--s7), 6vw, var(--s9)) var(--gutter) clamp(var(--s8), 8vw, var(--s10));
+}
+.feature-copy h2 { grid-row: span 3; font-size: clamp(3rem, 8vw, 8.5rem); font-weight: 440; letter-spacing: -0.05em; line-height: 0.88; }
+.feature-copy > p { font-size: var(--step-1); line-height: 1.45; max-width: 46ch; }
+.feature-copy .spec { margin-top: 0; color: var(--ink-on-felt-2); }
+.feature-copy .spec dd { color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s5); }
+.feature .actions { margin-top: var(--s3); }
+
+/* Revelado al entrar: la imagen se abre de abajo arriba una vez (Emil: clip-path inset) */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] img { clip-path: inset(18% 6% 18% 6% round 8px); transform: scale(1.06); transition: clip-path 1100ms var(--ease-out), transform 1400ms var(--ease-out); }
+  .js [data-reveal].is-in img { clip-path: inset(0 0 0 0 round 0); transform: none; }
+}
+
+/* ---------- 4. Díptico ---------- */
+.diptych {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(var(--s6), 6vw, var(--s10));
+  align-items: center;
+  padding: clamp(var(--s9), 12vw, 200px) var(--gutter);
+}
+.diptych h2 { font-size: var(--step-4); font-weight: 460; letter-spacing: -0.045em; line-height: 0.95; max-width: 13ch; }
+.diptych-copy p { margin-top: var(--s5); max-width: 44ch; font-size: var(--step-1); line-height: 1.45; color: var(--ink-2); }
+.diptych-copy p i { color: var(--ink); font-style: normal; font-family: var(--mono); font-size: 0.85em; }
+.fine { font-family: var(--mono); font-size: 0.74rem !important; letter-spacing: 0; color: var(--ink-2); }
+.link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.link:hover { text-decoration-thickness: 3px; }
+.diptych-copy .link { display: inline-block; margin-top: var(--s6); }
+.diptych .compare.tall { width: 100%; max-width: 620px; justify-self: end; }
+.compare .handle::after { background: var(--paper); }
+
+/* ---------- 5. Película (pico) ---------- */
+.film { position: relative; }
+.film-frame img { width: 100%; height: 100svh; min-height: 520px; object-fit: cover; }
+.film-copy {
+  position: absolute; left: var(--gutter); bottom: clamp(var(--s6), 6svh, var(--s8)); z-index: 2;
+  max-width: 34ch;
+}
+.film::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to right, rgb(11 16 15 / 0.92) 0%, rgb(11 16 15 / 0.78) 26%, rgb(11 16 15 / 0.2) 44%, transparent 56%);
+}
+.film h2 { font-size: clamp(3rem, 8vw, 8rem); font-weight: 440; letter-spacing: -0.05em; line-height: 0.88; }
+.film p { margin-top: var(--s4); font-size: var(--step-0); }
+.film .fine { margin-top: var(--s4); }
+
+.reel { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); padding: var(--s5) var(--gutter) clamp(var(--s9), 10vw, var(--s10)); }
+.reel figure { margin: 0; }
+.reel .frame { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 4px; background: var(--graphite-2); }
+.reel .frame img { width: 100%; height: 100%; object-fit: cover; }
+.reel figcaption { margin-top: var(--s4); max-width: 52ch; color: var(--ink-2); }
+.reel figcaption b { color: var(--ink); font-weight: 560; }
+.reel .mono { display: block; margin-top: var(--s2); color: var(--brass); }
+
+/* ---------- 6. Índice ---------- */
+.range { padding: clamp(var(--s8), 8vw, var(--s10)) var(--gutter); border-top: 1px solid var(--line); }
+.range h2 { font-size: var(--step-3); font-weight: 460; }
+.range .index { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(var(--s6), 5vw, var(--s9)); margin-top: var(--s7); align-items: start; }
+.range ol { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+.range li a {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--s5);
+  padding-block: clamp(var(--s3), 1.4vw, var(--s5)); border-top: 1px solid var(--line);
+  text-decoration: none; color: var(--ink-2);
+  transition: color 160ms ease;
+}
+.range li:last-child a { border-bottom: 1px solid var(--line); }
+.range .t { font-size: clamp(1.5rem, 3.2vw, 3rem); font-weight: 440; letter-spacing: -0.035em; line-height: 1.05; }
+.range .k { font-family: var(--mono); font-size: 0.74rem; white-space: nowrap; }
+.range li a:hover, .range li a:focus-visible, .range li a.is-active { color: var(--ink); }
+.range li a.is-active .k { color: var(--brass); }
+.range li a, .range li a:hover, .range li a:focus-visible, .range li a.is-active { background: none; padding-inline: 0; margin: 0; border-radius: 0; }
+.range .preview img { object-position: 50% 20%; }
+.range .preview { position: sticky; top: var(--s7); aspect-ratio: 16 / 10; border-radius: 4px; overflow: hidden; background: var(--graphite-2); }
+.range .preview picture { position: absolute; inset: 0; opacity: 0; transition: opacity 220ms ease; }
+.range .preview picture.on { opacity: 1; }
+.range .preview img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- 7. Términos ---------- */
+.terms {
+  display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(var(--s6), 6vw, var(--s10));
+  padding: clamp(var(--s9), 11vw, 180px) var(--gutter);
+  background: var(--felt);
+}
+.terms h2 { font-size: clamp(2.6rem, 6vw, 6rem); font-weight: 440; letter-spacing: -0.05em; line-height: 0.9; align-self: start; position: sticky; top: var(--s7); text-align: right; }
+.terms-list { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(var(--s6), 4vw, var(--s8)); }
+.terms-list li { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--s5) var(--s6); padding-top: var(--s5); border-top: 1px solid var(--felt-line); }
+.terms-list h3 { font-size: var(--step-2); font-weight: 480; letter-spacing: -0.03em; line-height: 1.08; }
+.terms-list p { color: var(--ink-on-felt-2); }
+.terms-list a { display: block; margin-top: var(--s3); color: var(--ink); text-decoration-color: var(--brass); text-decoration-thickness: 2px; }
+
+/* ---------- 8. Sobre mí ---------- */
+.about { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(var(--s6), 6vw, var(--s10)); padding: clamp(var(--s9), 11vw, 180px) var(--gutter); }
+.about h2 { font-size: var(--step-3); font-weight: 460; }
+.about .big { font-size: clamp(1.5rem, 2.6vw, 2.5rem); font-weight: 420; letter-spacing: -0.025em; line-height: 1.18; max-width: 30ch; }
+.about-body > p:not(.big) { margin-top: var(--s6); max-width: 60ch; color: var(--ink-2); }
+.tools { list-style: none; margin: var(--s7) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-family: var(--mono); font-size: 0.76rem; color: var(--ink-2); }
+
+/* ---------- 9. Cierre en brasa ---------- */
+.close { background: var(--brass); color: #1a0f07; padding: clamp(var(--s9), 12vw, 200px) var(--gutter); }
+.close h1, .close h2 { font-size: clamp(2.8rem, 7.4vw, 8.6rem); font-weight: 440; letter-spacing: -0.05em; line-height: 0.9; max-width: 15ch; }
+.close p { margin-top: var(--s6); font-size: var(--step-1); max-width: 44ch; color: #3b220f; }
+.close .actions { margin-top: var(--s7); }
+.close .btn.dark { background: #1a0f07; color: var(--paper); }
+.close .btn.dark:hover { background: #2c1a0c; }
+.close .link { color: #1a0f07; text-decoration-color: currentColor; }
+.home .colophon { padding-inline: var(--gutter); }
+.home .colophon .wrap { width: auto; }
+
+@media (max-width: 1100px) { .scene-note { white-space: normal; max-width: 34ch; } }
+
+/* ---------- Teléfono: composición propia ---------- */
+@media (max-width: 760px) {
+  .scene { height: 190svh; }
+  .stage { min-height: 600px; }
+  .plate img { object-position: 50% 50%; }
+  .stage::before {
+    background:
+      linear-gradient(to bottom, rgb(11 16 15 / 0.75), transparent 30%, transparent 55%, rgb(11 16 15 / 0.9) 78%, var(--graphite));
+  }
+  .card-slot { height: min(48svh, 420px); right: 50%; top: 36%; transform: translate(50%, -50%); }
+  .scene-copy { bottom: clamp(24px, 5svh, 48px); }
+  .scene-title { font-size: clamp(2.6rem, 14.5vw, 4.6rem); }
+  .scene-title .a { font-size: 0.5em; }
+  .scene-act .scene-role { color: var(--ink); }
+  .scene-note { display: none; }
+  .scene-second { left: var(--gutter); right: var(--gutter); top: 58%; bottom: auto; text-align: left; max-width: 12ch; font-size: clamp(2rem, 10vw, 3rem); }
+  .measure, .feature-copy, .diptych, .range .index, .terms, .about, .terms-list li { grid-template-columns: minmax(0, 1fr); }
+  .measure-figure { font-size: clamp(5rem, 30vw, 9rem); }
+  .feature-copy h2 { grid-row: auto; }
+  .feature-shot img { height: 46svh; object-fit: cover; object-position: 30% 50%; }
+  .diptych .compare.tall { justify-self: stretch; }
+  .film-frame img { height: 88svh; object-position: 42% 50%; }
+  .film::after { inset: auto 0 0 0; height: 75%; background: linear-gradient(to top, rgb(11 16 15 / 0.92), rgb(11 16 15 / 0.5) 55%, transparent); }
+  .reel { grid-template-columns: 1fr; gap: var(--s7); }
+  .range .preview { display: none; }
+  .range .k { display: none; }
+  .terms h2 { position: static; text-align: left; order: -1; }
+}
+
+/* Sin movimiento: el plató no se fija, la carta no arde */
+@media (prefers-reduced-motion: reduce) {
+  .scene { height: auto; }
+  .scene-second { display: none; }
+}
+
+/* ---------- v3: portada (presentación + proyectos); los bloques de Card Arena viven en su página ---------- */
+.about { border-top: 0; }
+.about h2 { font-size: clamp(2.6rem, 6vw, 6rem); font-weight: 440; letter-spacing: -0.05em; line-height: 0.92; }
+.about .facts { margin: var(--s7) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); border-top: 1px solid var(--line); padding-top: var(--s5); }
+.about .facts dt { color: var(--ink-2); font-size: var(--step--1); }
+.about .facts dd { margin: var(--s2) 0 0; font-size: var(--step-0); }
+
+.work { padding-top: clamp(var(--s8), 8vw, var(--s10)); border-top: 1px solid var(--line); }
+.work-head { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(var(--s6), 6vw, var(--s10)); align-items: end; padding: 0 var(--gutter) clamp(var(--s6), 5vw, var(--s8)); }
+.work-head h2 { font-size: clamp(3rem, 9vw, 9rem); font-weight: 440; letter-spacing: -0.05em; line-height: 0.88; }
+.work-head p { color: var(--ink-2); max-width: 44ch; font-size: var(--step-1); line-height: 1.45; }
+.feature-link { display: block; }
+.feature-link img { transition: transform 700ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .feature-link:hover img { transform: scale(1.015); } }
+.feature-copy h3 { grid-row: span 3; font-size: clamp(3rem, 8vw, 8.5rem); font-weight: 440; letter-spacing: -0.05em; line-height: 0.88; }
+.work-next { list-style: none; margin: 0; padding: var(--s5) var(--gutter) clamp(var(--s9), 10vw, var(--s10)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); }
+.work-next li { border: 1px dashed var(--line); border-radius: 6px; padding: var(--s6); min-height: 200px; display: flex; flex-direction: column; gap: var(--s3); }
+.work-next h3 { font-size: var(--step-2); font-weight: 460; letter-spacing: -0.03em; }
+.work-next p { color: var(--ink-2); max-width: 44ch; }
+.work-next .fine { margin-top: auto; color: var(--brass); }
+
+.range-lede { margin-top: var(--s3); color: var(--ink-2); }
+@media (max-width: 760px) {
+  .work-head, .work-next, .about .facts { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Sombras del Eco: pixel art (nunca suavizado) y su propio acento, el cian del pulso ---------- */
+.px img { image-rendering: pixelated; }
+.feature.night { background: #0c0e15; }
+.feature.night .feature-copy .spec { color: var(--ink-2); }
+.feature.night .feature-shot img { aspect-ratio: 16 / 7; object-fit: cover; object-position: 50% 30%; }
+body.sombras { --brass: #6fd8e6; --brass-2: #9be6f0; }
+body.sombras .close { color: #071417; }
+body.sombras .close .btn.dark { background: #071417; }
+.title-shot.px img { height: min(84svh, 56.25vw); object-position: 50% 30%; }
+
+.chart { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(var(--s6), 5vw, var(--s9)); padding: clamp(var(--s9), 10vw, 180px) var(--gutter); border-top: 1px solid var(--line); align-items: start; }
+.chart h2 { font-size: var(--step-4); font-weight: 460; letter-spacing: -0.045em; line-height: 0.95; }
+.chart-copy p { margin-top: var(--s5); color: var(--ink-2); max-width: 46ch; }
+.chart-fig { margin: 0; }
+.chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart-svg .grid { stroke: var(--line); stroke-width: 1; }
+.chart-svg .ax { fill: var(--ink-2); font: 400 13px var(--mono); }
+.chart-svg .before { fill: var(--ink-2); opacity: 0.55; }
+.chart-svg .after { fill: var(--brass); }
+.chart-svg .budget { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.chart-svg .budget-t, .chart-svg .note { fill: var(--ink); font: 400 14px var(--mono); }
+.chart-fig figcaption { margin-top: var(--s4); color: var(--ink-2); font-size: var(--step--1); display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); align-items: center; }
+.chart-fig .k { display: inline-flex; align-items: center; gap: var(--s2); color: var(--ink); }
+.chart-fig .k::before { content: ""; width: 12px; height: 12px; border-radius: 2px; background: var(--brass); }
+.chart-fig .k.before::before { background: var(--ink-2); opacity: 0.55; }
+
+.diptych .still { margin: 0; }
+.diptych .still img { width: 100%; height: auto; border-radius: 4px; }
+.diptych .still figcaption { display: flex; justify-content: space-between; margin-top: var(--s3); font-family: var(--mono); font-size: 0.78rem; color: var(--ink-2); padding-inline: 12%; }
+@media (max-width: 760px) { .chart { grid-template-columns: minmax(0, 1fr); } .chart-svg .ax { font-size: 18px; } }
+@media (max-width: 760px) { .measure-figure { font-size: min(5.5rem, 20vw); } }
+
+/* ---------- AssetSentinel: tool sin imagen de juego; acento verde de "validado" ---------- */
+body.sentinel { --brass: #9bd67e; --brass-2: #b8e6a1; }
+body.sentinel .close { color: #0d1a08; }
+body.sentinel .close .btn.dark { background: #0d1a08; }
+.flow { list-style: none; margin: 0; padding: 0; counter-reset: f; display: grid; gap: 0; }
+.flow li { counter-increment: f; display: grid; grid-template-columns: 3rem minmax(0, 14rem) minmax(0, 1fr); gap: var(--s4); align-items: baseline; padding: var(--s4) 0; border-top: 1px solid var(--line); }
+.flow li:last-child { border-bottom: 1px solid var(--line); }
+.flow li::before { content: counter(f, decimal-leading-zero); font-family: var(--mono); font-size: 0.78rem; color: var(--brass); }
+.flow b { font-family: var(--mono); font-weight: 400; font-size: 0.92rem; color: var(--ink); }
+.flow span { color: var(--ink-2); }
+.code-fig { margin: 0; }
+.code-fig pre { margin: 0; padding: var(--s6); background: var(--graphite-2); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; font: 400 0.86rem/1.7 var(--mono); color: var(--ink); }
+.code-fig figcaption, .sentinel-report figcaption { margin-top: var(--s3); color: var(--ink-2); font-size: var(--step--1); }
+.diptych-copy p i, .report-copy i, .terms i, .measure-cond i { font-style: normal; font-family: var(--mono); font-size: 0.85em; color: var(--ink); }
+.sentinel-report { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(var(--s6), 5vw, var(--s9)); padding: clamp(var(--s9), 10vw, 180px) var(--gutter); border-top: 1px solid var(--line); align-items: start; }
+.sentinel-report h2, .sentinel-editor h2 { font-size: var(--step-4); font-weight: 460; letter-spacing: -0.045em; line-height: 0.95; max-width: 14ch; }
+.report-copy ul { margin: var(--s6) 0 0; padding-left: 1.1em; color: var(--ink-2); display: grid; gap: var(--s4); max-width: 48ch; }
+.sentinel-report figure { margin: 0; }
+.sentinel-report img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7); }
+.sentinel-editor { padding: 0 var(--gutter) clamp(var(--s9), 10vw, 180px); }
+.editor-grid { margin-top: var(--s7); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s6); align-items: stretch; }
+.pending { margin: 0; aspect-ratio: 16 / 9; border: 1px dashed var(--line); border-radius: 6px; display: grid; place-items: center; padding: var(--s6); text-align: center; color: var(--ink-2); background: repeating-linear-gradient(135deg, transparent 0 14px, rgb(255 255 255 / 0.02) 14px 28px); }
+.pending p { max-width: 32ch; }
+.log { list-style: none; margin: 0; padding: var(--s5); background: var(--graphite-2); border: 1px solid var(--line); border-radius: 6px; display: grid; gap: var(--s4); font: 400 0.8rem/1.6 var(--mono); color: var(--ink-2); align-content: start; }
+.log b { display: block; font-weight: 400; }
+.log .err b { color: #ff7b72; }
+.log .warn b { color: #e3b341; }
+
+/* Tarjeta de la home para una tool: tipográfica, sin captura */
+.feature.tool { background: var(--graphite-2); }
+.feature.tool .feature-link { text-decoration: none; color: inherit; }
+.feature-type { display: flex; align-items: baseline; gap: 0.25em; padding: clamp(var(--s8), 7vw, var(--s10)) var(--gutter) 0; font-size: clamp(4.5rem, 16vw, 15rem); font-weight: 430; letter-spacing: -0.06em; line-height: 0.85; }
+.feature-type .from { color: var(--ink-2); opacity: 0.72; }
+.feature-type .arrow { font-size: 0.4em; color: var(--ink-2); }
+.feature-type .to { color: #9bd67e; }
+.feature-type small { font-size: 0.16em; letter-spacing: 0; font-family: var(--mono); color: var(--ink-2); align-self: end; padding-bottom: 0.6em; }
+@media (max-width: 760px) {
+  .flow li { grid-template-columns: 2.4rem minmax(0, 1fr); }
+  .flow span { grid-column: 2; }
+  .sentinel-report, .editor-grid { grid-template-columns: minmax(0, 1fr); }
+}

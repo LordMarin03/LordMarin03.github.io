@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b100f">
+<link rel="preload" href="./assets/fonts/bricolage-grotesque-opsz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/martian-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/css/site.css">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="./assets/js/site.js"></script>
+
+<title>Jaume Marín · Technical Artist</title>
+<meta name="description" content="Technical artist at Zitro Games, Barcelona. Shaders, VFX, pipeline tools and optimisation in Godot, with measured results.">
+<link rel="stylesheet" href="assets/css/home.css">
+<link rel="preload" as="image" type="image/avif" href="assets/img/card-arena/table-1920.avif" imagesrcset="assets/img/card-arena/table-1280.avif 1280w, assets/img/card-arena/table-1920.avif 1920w" imagesizes="100vw" media="(min-width: 761px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" href="assets/img/card-arena/table-tall-720.avif" media="(max-width: 760px)" fetchpriority="high">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jaume Marín · Technical Artist">
+<meta property="og:description" content="Technical artist at Zitro Games, Barcelona. Shaders, VFX, pipeline tools and optimisation in Godot, with measured results.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="wordmark" href="./" rel="home">Jaume Marín</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./#about">About</a></li>
+      <li><a href="./#work">Work</a></li>
+      <li><a class="key" href="https://www.linkedin.com/in/jaume-mar%C3%ADn-86036927a" rel="me">LinkedIn</a></li>
+    </ul>
+  </nav>
+</header>
+
+
+<main id="main">
+    <section class="scene" aria-labelledby="hero-title" data-art="assets/img/card-arena/art-cinder-512.webp">
+    <div class="stage">
+      <picture class="plate">
+        <source media="(max-width: 760px)" type="image/avif" srcset="assets/img/card-arena/table-tall-720.avif">
+        <source media="(max-width: 760px)" type="image/webp" srcset="assets/img/card-arena/table-tall-720.webp">
+        <source type="image/avif" srcset="assets/img/card-arena/table-1280.avif 1280w, assets/img/card-arena/table-1920.avif 1920w" sizes="100vw">
+        <img src="assets/img/card-arena/table-1920.webp" srcset="assets/img/card-arena/table-1280.webp 1280w, assets/img/card-arena/table-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="" fetchpriority="high">
+      </picture>
+      <div class="scene-copy">
+        <h1 class="scene-title" id="hero-title"><span class="a">I don’t draw the art.</span> <span class="b">I make it run.</span></h1>
+        <div class="scene-act">
+          <a class="btn" href="#work"><span>See my work</span></a>
+          <p class="scene-role">Technical artist at Zitro Games, Barcelona. Shaders, VFX, tools and optimisation in Godot.</p>
+        </div>
+      </div>
+      <div class="card-slot">
+        <img src="assets/img/card-arena/card-cinder-760.webp" width="760" height="1061" alt="Cinder Colossus, a card from Card Arena, rendered live with its holographic foil. Scrolling burns it away with the game’s dissolve shader." fetchpriority="high">
+      </div>
+      <canvas aria-hidden="true"></canvas>
+      <p class="scene-second" aria-hidden="true">Same shader math as the game. <span>Every effect measured.</span></p>
+      <p class="scene-note">Rendered in Godot from Card Arena. The card is WebGL 2: foil on the pointer, dissolve on the scroll.</p>
+    </div>
+  </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+    <h2 id="about-title">Hi, I’m Jaume.</h2>
+    <div class="about-body">
+      <p class="big">I’m a technical artist at Zitro Games in Barcelona. I don’t paint: I take finished art and make it fit the engine, the budget and the platform.</p>
+      <p>Day to day I build scenes in Godot, optimise assets and performance, and write tools, some of them AI-assisted, that save artists and programmers time. Before that I studied Multimedia Engineering at UPC CITM, where I worked in 3D, world building and game design.</p>
+      <p>What I care about is the loop between a good-looking effect and a number that proves it can ship: every piece on this site comes with its before and after.</p>
+      <dl class="facts">
+        <div><dt>Now</dt><dd>Technical artist, Zitro Games, since February 2026</dd></div>
+        <div><dt>Based in</dt><dd>Barcelona</dd></div>
+        <div><dt>Looking for</dt><dd>Technical art in games</dd></div>
+      </dl>
+      <ul class="tools" aria-label="Tools">
+        <li>Godot 4</li><li>GDScript</li><li>Godot Shading Language</li><li>Spine</li><li>TexturePacker</li><li>3ds Max</li><li>Maya</li><li>Premiere</li>
+      </ul>
+    </div>
+  </section>
+
+    <section class="work" id="work" aria-labelledby="work-title">
+    <header class="work-head"><h2 id="work-title">Work</h2><p>Personal projects in Godot and Unreal, each broken down piece by piece with its before and after.</p></header>
+    <article class="feature" id="card-arena" aria-labelledby="ca-title">
+    <a class="feature-link" href="work/card-arena/" tabindex="-1" aria-hidden="true">
+    <figure class="feature-shot" data-reveal>
+      <picture><source type="image/avif" srcset="assets/img/card-arena/gallery-wide-1280.avif 1280w, assets/img/card-arena/gallery-wide-1920.avif 1920w" sizes="100vw"><img src="assets/img/card-arena/gallery-wide-1920.webp" srcset="assets/img/card-arena/gallery-wide-1280.webp 1280w, assets/img/card-arena/gallery-wide-1920.webp 1920w" sizes="100vw" width="1920" height="600" alt="Five Card Arena cards, one per faction, each with its own foil: embers, caustics, wood grain, stars and gold leaf." loading="lazy" decoding="async" ></picture>
+    </figure>
+    </a>
+    <div class="feature-copy">
+      <h3 id="ca-title">Card Arena</h3>
+      <p>A 3D card table in Godot 4 that runs in the browser. Original cards, a holographic foil, three VFX, a data-driven card pipeline and an in-game performance overlay, each built for WebGL 2 and measured.</p>
+      <dl class="spec">
+        <dt>Role</dt><dd>Everything except the paintings</dd>
+        <dt>Engine</dt><dd>Godot 4.7, Compatibility (WebGL 2)</dd>
+        <dt>Art</dt><dd>Public-domain paintings from the Met, graded per faction</dd>
+      </dl>
+      <div class="actions">
+        <a class="btn" href="work/card-arena/"><span>Read the breakdown</span></a>
+        <a class="btn quiet" href="work/card-arena/#play"><span>Play it in the browser</span></a>
+      </div>
+    </div>
+    </article>
+    <article class="feature night" id="sombras" aria-labelledby="so-title">
+    <a class="feature-link px" href="work/sombras-del-eco/" tabindex="-1" aria-hidden="true">
+    <figure class="feature-shot" data-reveal>
+      <picture><source type="image/avif" srcset="assets/img/sombras/pulse-960.avif 960w, assets/img/sombras/pulse-1920.avif 1920w" sizes="100vw"><img src="assets/img/sombras/pulse-1920.webp" srcset="assets/img/sombras/pulse-960.webp 960w, assets/img/sombras/pulse-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Sombras del Eco: the Chapel in darkness, lit only by a one-pixel cyan pulse." loading="lazy" decoding="async" ></picture>
+    </figure>
+    </a>
+    <div class="feature-copy">
+      <h3 id="so-title">Sombras del Eco</h3>
+      <p>A 2D pixel-art metroidvania in Godot 4, now a technical art vertical slice. Room transitions went from 135 ms to 7 ms, the 2D light is banded on a five-light budget, and the echo pulse costs under 0.01 ms.</p>
+      <dl class="spec">
+        <dt>Role</dt><dd>Direction and validation, built with Claude Code</dd>
+        <dt>Engine</dt><dd>Godot 4.7, Compatibility, 480 × 270</dd>
+        <dt>Status</dt><dd>In progress, 20 rooms and a boss</dd>
+      </dl>
+      <div class="actions">
+        <a class="btn" href="work/sombras-del-eco/"><span>Read the breakdown</span></a>
+      </div>
+    </div>
+    </article>
+    <article class="feature tool" id="asset-sentinel" aria-labelledby="as-title">
+    <a class="feature-link" href="work/asset-sentinel/" tabindex="-1" aria-hidden="true"><p class="feature-type"><span class="from">17.8</span><span class="arrow">→</span><span class="to">4.0</span><small>MB of textures</small></p></a>
+    <div class="feature-copy">
+      <h3 id="as-title">AssetSentinel</h3>
+      <p>An Unreal Engine 5.9 pipeline tool in Python. It imports an artist’s drop, checks every asset against budgets written as data, fixes what is safe and reports before and after: errors 12 → 1, prop triangles 61,452 → 4,762.</p>
+      <dl class="spec">
+        <dt>Role</dt><dd>Brief, budgets and review, built with Claude Code</dd>
+        <dt>Engine</dt><dd>Unreal 5.9, Python, Data Validation</dd>
+        <dt>Status</dt><dd>Working end to end, 18 unit tests</dd>
+      </dl>
+      <div class="actions">
+        <a class="btn" href="work/asset-sentinel/"><span>Read the breakdown</span></a>
+      </div>
+    </div>
+    </article>
+    <ul class="work-next">
+      <li><h3><a href="work/card-arena/#unreal">Card Arena shaders in Unreal</a></h3><p>The foil and the dissolve rebuilt as Unreal 5.9 materials and HLSL, built by a Python script.</p><p class="fine">Done, as a technical test</p></li>
+    </ul>
+  </section>
+
+
+    <section class="terms" aria-labelledby="how-title">
+    <ol class="terms-list">
+      <li><h3>An effect costs nothing when it isn’t playing.</h3><p>Every VFX hides and frees itself when it ends. The board wipe’s 8.3 MB copy only exists while the wave is on screen. <a href="work/card-arena/#vfx">The VFX</a></p></li>
+      <li><h3>Rules are data, not code.</h3><p>Naming rules, card stats and colour grading live in data files, so a designer edits a card without opening a scene. <a href="work/card-arena/#pipeline">The pipeline</a></p></li>
+      <li><h3>Report “n/a”, never a fake zero.</h3><p>When the browser hides GPU timers, the overlay says so instead of showing 0 ms. <a href="work/card-arena/#perf">The overlay</a></p></li>
+      <li><h3>Measure the instrument.</h3><p>The overlay times its own update, 105–129 µs four times a second, and costs nothing when closed. This site does the same: press F1. <a href="work/card-arena/#perf">The numbers</a></p></li>
+    </ol>
+    <h2 id="how-title">How I work</h2>
+  </section>
+
+  <section class="close" id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">Looking for a technical art role in games.</h2>
+    <p>Shaders, tools and optimisation, in Godot today and Unreal next. If your team needs someone who measures before and after, let’s talk.</p>
+    <div class="actions">
+      <a class="btn dark" href="https://www.linkedin.com/in/jaume-mar%C3%ADn-86036927a" rel="me"><span>Message me on LinkedIn</span></a>
+      <a class="link" href="https://github.com/LordMarin03" rel="me">GitHub</a>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <p>Built by hand with HTML, CSS and a few hundred lines of JavaScript. No framework, no tracking. This load: <span data-live-weight>measuring…</span>. Press F1 for the full breakdown.</p>
+    <p>Type: Bricolage Grotesque and Martian Mono (SIL OFL). Card art: public domain, The Metropolitan Museum of Art Open Access (CC0).</p>
+  </div>
+</footer>
+
+</body>
+</html>

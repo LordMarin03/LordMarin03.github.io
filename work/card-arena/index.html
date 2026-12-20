@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b100f">
+<link rel="preload" href="../../assets/fonts/bricolage-grotesque-opsz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/martian-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="../../assets/js/site.js"></script>
+
+<link rel="stylesheet" href="../../assets/css/home.css">
+<title>Card Arena · Jaume Marín</title>
+<meta name="description" content="Card Arena: a Godot 4 card table built for WebGL 2. Foil shader, VFX, a data-driven card pipeline and a performance overlay, each with measured results.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Card Arena · Jaume Marín">
+<meta property="og:description" content="Card Arena: a Godot 4 card table built for WebGL 2. Foil shader, VFX, a data-driven card pipeline and a performance overlay, each with measured results.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="wordmark" href="../../" rel="home">Jaume Marín</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="../../#about">About</a></li>
+      <li><a href="../../#work">Work</a></li>
+      <li><a class="key" href="https://www.linkedin.com/in/jaume-mar%C3%ADn-86036927a" rel="me">LinkedIn</a></li>
+    </ul>
+  </nav>
+</header>
+
+
+<main id="main">
+  <section class="titlepage">
+    <div class="wrap">
+      <p class="crumbs"><a href="../../#work">Work</a> / Card Arena</p>
+      <h1>Card Arena</h1>
+      <p class="lede">A small 3D card table in Godot 4 that runs in the browser. I built it in my spare time to show the full technical art loop: a shader, a tool, VFX and optimisation, each one measured before and after.</p>
+      <dl class="spec">
+        <dt>Role</dt><dd>Solo: shaders, tools, VFX, scene and web build. The paintings are public domain.</dd>
+        <dt>Engine</dt><dd>Godot 4.7, Compatibility renderer (OpenGL 3.3 on desktop, WebGL 2 on the web)</dd>
+        <dt>Languages</dt><dd>GDScript, Godot Shading Language</dd>
+        <dt>Measured on</dt><dd>RTX 2060 at 1080p, vsync off, medians over 200–600 frames. Web: Chromium, WebGL 2 over D3D11.</dd>
+        <dt>Status</dt><dd>In progress. Next: port one or two shaders to Unreal materials.</dd>
+      </dl>
+    </div>
+  </section>
+  <figure class="title-shot"><picture><source type="image/avif" srcset="../../assets/img/card-arena/table-1280.avif 1280w, ../../assets/img/card-arena/table-1920.avif 1920w" sizes="100vw"><img src="../../assets/img/card-arena/table-1920.webp" srcset="../../assets/img/card-arena/table-1280.webp 1280w, ../../assets/img/card-arena/table-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="The Card Arena table rendered in Godot: green felt in a wooden frame, two candles, a hand of five cards, a bowl and a pocket watch." loading="eager" decoding="async" ></picture></figure>
+
+    <section class="measure" aria-labelledby="measure-title">
+    <h2 class="visually-hidden" id="measure-title">Draw calls for a hand of five cards: 75 before, 29 after</h2>
+    <p class="measure-figure" aria-hidden="true"><span class="from">75</span><span class="arrow">→</span><span class="to" data-count-from="75" data-count-to="29">29</span></p>
+    <div class="measure-text">
+      <p class="measure-unit">draw calls for a hand of five cards</p>
+      <p class="measure-cond">Card faces baked into one 2048² atlas, one shared material, per-instance uniforms. Godot 4.7 Compatibility, RTX 2060 at 1080p.</p>
+    </div>
+    <dl class="measure-more">
+      <div><dt>Holographic foil on 10 cards</dt><dd><b>+0.09 ms</b> GPU, 0 extra draw calls</dd></div>
+      <div><dt>First frame of a VFX</dt><dd><b>5.3 → 0.8 ms</b> with shader prewarming</dd></div>
+      <div><dt>Web build download</dt><dd><b>16 MB</b> gzipped, any static host</dd></div>
+    </dl>
+  </section>
+
+    <section class="diptych" aria-labelledby="foil-hl-title">
+    <div class="diptych-copy">
+      <h2 id="foil-hl-title">Foil in one surface shader</h2>
+      <p>The art sits under the frame like a window: it shifts by <i>d·(x, y)/z</i> as the card tilts, while the frame stays on top. A cosine-palette rainbow and a light band share one phase, so they always agree.</p>
+      <p class="fine">+0.09 ms on 10 cards. Drag to compare.</p>
+      <a class="link" href="#foil">How it works, step by step</a>
+    </div>
+    <figure class="compare tall" data-sweep>
+      <picture><source type="image/avif" srcset="../../assets/img/card-arena/foil-before-640.avif 640w, ../../assets/img/card-arena/foil-before-1280.avif 1280w" sizes="(max-width: 760px) 92vw, 560px"><img src="../../assets/img/card-arena/foil-before-1280.webp" srcset="../../assets/img/card-arena/foil-before-640.webp 640w, ../../assets/img/card-arena/foil-before-1280.webp 1280w" sizes="(max-width: 760px) 92vw, 560px" width="1280" height="1440" alt="The card with the foil and parallax switched off." loading="lazy" decoding="async" ></picture>
+      <div class="after"><picture><source type="image/avif" srcset="../../assets/img/card-arena/foil-after-640.avif 640w, ../../assets/img/card-arena/foil-after-1280.avif 1280w" sizes="(max-width: 760px) 92vw, 560px"><img src="../../assets/img/card-arena/foil-after-1280.webp" srcset="../../assets/img/card-arena/foil-after-640.webp 640w, ../../assets/img/card-arena/foil-after-1280.webp 1280w" sizes="(max-width: 760px) 92vw, 560px" width="1280" height="1440" alt="The same card with the holographic foil shader." loading="lazy" decoding="async" ></picture></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Before and after: drag to compare the card with the foil off and on">
+      <div class="handle" aria-hidden="true"></div>
+      <span class="tag l">Foil off</span><span class="tag r">Foil on</span>
+    </figure>
+  </section>
+
+    <section class="film" aria-labelledby="wipe-title">
+    <div class="film-frame frame" data-anim="../../assets/img/card-arena/anim-wipe.webp">
+      <picture><source type="image/avif" srcset="../../assets/img/card-arena/wipe-b-640.avif 640w, ../../assets/img/card-arena/wipe-b-1280.avif 1280w, ../../assets/img/card-arena/wipe-b-1920.avif 1920w" sizes="100vw"><img src="../../assets/img/card-arena/wipe-b-1920.webp" srcset="../../assets/img/card-arena/wipe-b-640.webp 640w, ../../assets/img/card-arena/wipe-b-1280.webp 1280w, ../../assets/img/card-arena/wipe-b-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A shockwave crosses the board, bending the image and burning each card as it reaches it." loading="lazy" decoding="async" ></picture>
+    </div>
+    <div class="film-copy">
+      <h2 id="wipe-title">Board wipe</h2>
+      <p>A full-screen shockwave on a renderer with no post-processing stack: one screen copy, an aspect-corrected radial wave with chromatic aberration at the front, and every card dissolving on the frame the wave reaches it.</p>
+      <p class="fine">+1 draw call and an 8.3 MB copy texture, only while the wave is on screen.</p>
+    </div>
+  </section>
+
+  <section class="reel" aria-label="Two more effects">
+    <figure>
+      <div class="frame" data-anim="../../assets/img/card-arena/anim-summon.webp"><picture><source type="image/avif" srcset="../../assets/img/card-arena/summon-sequence-1300.avif 1300w, ../../assets/img/card-arena/summon-sequence-2600.avif 2600w" sizes="(max-width: 760px) 92vw, 46vw"><img src="../../assets/img/card-arena/summon-sequence-2600.webp" srcset="../../assets/img/card-arena/summon-sequence-1300.webp 1300w, ../../assets/img/card-arena/summon-sequence-2600.webp 2600w" sizes="(max-width: 760px) 92vw, 46vw" width="2600" height="688" alt="Four frames of the summon: the rune circle draws itself and the card materialises out of the dissolve." loading="lazy" decoding="async" ></picture></div>
+      <figcaption><b>Summon.</b> A rune circle in polar UVs on one quad, no textures. The card arrives with the dissolve run backwards. <span class="mono">+2 draw calls while it plays</span></figcaption>
+    </figure>
+    <figure>
+      <div class="frame" data-anim="../../assets/img/card-arena/anim-dissolve.webp"><picture><source type="image/avif" srcset="../../assets/img/card-arena/dissolve-after-640.avif 640w, ../../assets/img/card-arena/dissolve-after-1280.avif 1280w" sizes="(max-width: 760px) 92vw, 46vw"><img src="../../assets/img/card-arena/dissolve-after-1280.webp" srcset="../../assets/img/card-arena/dissolve-after-640.webp 640w, ../../assets/img/card-arena/dissolve-after-1280.webp 1280w" sizes="(max-width: 760px) 92vw, 46vw" width="1280" height="1440" alt="A card halfway through the dissolve, with a burning edge." loading="lazy" decoding="async" ></picture></div>
+      <figcaption><b>Dissolve.</b> A threshold over noise in object space, so the face, the edge and the shadow burn with one pattern. The card on the home page uses the same formula. <span class="mono">+1 draw call for 48 ash particles</span></figcaption>
+    </figure>
+  </section>
+
+    <section class="range" id="pieces" aria-labelledby="range-title">
+    <h2 id="range-title">Nine pieces, one table</h2>
+    <p class="range-lede">The full breakdown follows. Jump to a piece:</p>
+    <div class="index">
+      <ol>
+        <li><a href="#foil" data-i="0"><span class="t">Holographic foil with parallax</span><span class="k">0 extra draw calls</span></a></li>
+        <li><a href="#vfx" data-i="1"><span class="t">Dissolve, summon and board wipe</span><span class="k">0 cost when idle</span></a></li>
+        <li><a href="#pipeline" data-i="2"><span class="t">Card pipeline: data, art, atlas</span><span class="k">75 → 29 draw calls</span></a></li>
+        <li><a href="#perf" data-i="3"><span class="t">Performance overlay</span><span class="k">105–129 µs per update</span></a></li>
+        <li><a href="#polish" data-i="4"><span class="t">Card polish</span><span class="k">0 B new textures</span></a></li>
+        <li><a href="#scene" data-i="5"><span class="t">Scene and web build</span><span class="k">−10 draw calls</span></a></li>
+        <li><a href="#naming" data-i="6"><span class="t">Naming validator</span><span class="k">11 rules in 18 ms</span></a></li>
+        <li><a href="#readability" data-i="7"><span class="t">Card readability</span><span class="k">1.5% → 4.0% of the screen</span></a></li>
+        <li><a href="#unreal" data-i="8"><span class="t">Unreal port</span><span class="k">foil adds ~100 instructions</span></a></li>
+      </ol>
+      <aside class="preview" aria-hidden="true">
+        <picture><source type="image/avif" srcset="../../assets/img/card-arena/foil-after-640.avif 640w, ../../assets/img/card-arena/foil-after-1280.avif 1280w" sizes="34vw"><img src="../../assets/img/card-arena/foil-after-1280.webp" srcset="../../assets/img/card-arena/foil-after-640.webp 640w, ../../assets/img/card-arena/foil-after-1280.webp 1280w" sizes="34vw" width="1280" height="1440" alt="" loading="lazy" decoding="async" ></picture>
+        <picture><source type="image/avif" srcset="../../assets/img/card-arena/wipe-b-640.avif 640w, ../../assets/img/card-arena/wipe-b-1280.avif 1280w, ../../assets/img/card-arena/wipe-b-1920.avif 1920w" sizes="34vw"><img src="../../assets/img/card-arena/wipe-b-1920.webp" srcset="../../assets/img/card-arena/wipe-b-640.webp 640w, ../../assets/img/card-arena/wipe-b-1280.webp 1280w, ../../assets/img/card-arena/wipe-b-1920.webp 1920w" sizes="34vw" width="1920" height="1080" alt="" loading="lazy" decoding="async" ></picture>
+        <picture><source type="image/avif" srcset="../../assets/img/card-arena/hand-baked-640.avif 640w, ../../assets/img/card-arena/hand-baked-1280.avif 1280w, ../../assets/img/card-arena/hand-baked-1920.avif 1920w" sizes="34vw"><img src="../../assets/img/card-arena/hand-baked-1920.webp" srcset="../../assets/img/card-arena/hand-baked-640.webp 640w, ../../assets/img/card-arena/hand-baked-1280.webp 1280w, ../../assets/img/card-arena/hand-baked-1920.webp 1920w" sizes="34vw" width="1920" height="1080" alt="" loading="lazy" decoding="async" ></picture>
+        <picture><source type="image/avif" srcset="../../assets/img/card-arena/overlay-optimized-640.avif 640w, ../../assets/img/card-arena/overlay-optimized-1280.avif 1280w, ../../assets/img/card-arena/overlay-optimized-1920.avif 1920w" sizes="34vw"><img src="../../assets/img/card-arena/overlay-optimized-1920.webp" srcset="../../assets/img/card-arena/overlay-optimized-640.webp 640w, ../../assets/img/card-arena/overlay-optimized-1280.webp 1280w, ../../assets/img/card-arena/overlay-optimized-1920.webp 1920w" sizes="34vw" width="1920" height="1080" alt="" loading="lazy" decoding="async" ></picture>
+        <picture><source type="image/avif" srcset="../../assets/img/card-arena/polish-after-640.avif 640w, ../../assets/img/card-arena/polish-after-1280.avif 1280w" sizes="34vw"><img src="../../assets/img/card-arena/polish-after-1280.webp" srcset="../../assets/img/card-arena/polish-after-640.webp 640w, ../../assets/img/card-arena/polish-after-1280.webp 1280w" sizes="34vw" width="1280" height="420" alt="" loading="lazy" decoding="async" ></picture>
+        <picture><source type="image/avif" srcset="../../assets/img/card-arena/board-first-640.avif 640w, ../../assets/img/card-arena/board-first-1280.avif 1280w" sizes="34vw"><img src="../../assets/img/card-arena/board-first-1280.webp" srcset="../../assets/img/card-arena/board-first-640.webp 640w, ../../assets/img/card-arena/board-first-1280.webp 1280w" sizes="34vw" width="1280" height="720" alt="" loading="lazy" decoding="async" ></picture>
+        <picture><source type="image/avif" srcset="../../assets/img/card-arena/gallery-640.avif 640w, ../../assets/img/card-arena/gallery-1280.avif 1280w" sizes="34vw"><img src="../../assets/img/card-arena/gallery-1280.webp" srcset="../../assets/img/card-arena/gallery-640.webp 640w, ../../assets/img/card-arena/gallery-1280.webp 1280w" sizes="34vw" width="1280" height="720" alt="" loading="lazy" decoding="async" ></picture>
+        <picture><source type="image/avif" srcset="../../assets/img/card-arena/f7-board-after-640.avif 640w, ../../assets/img/card-arena/f7-board-after-1280.avif 1280w" sizes="34vw"><img src="../../assets/img/card-arena/f7-board-after-1280.webp" srcset="../../assets/img/card-arena/f7-board-after-640.webp 640w, ../../assets/img/card-arena/f7-board-after-1280.webp 1280w" sizes="34vw" width="1280" height="720" alt="" loading="lazy" decoding="async" ></picture>
+        <picture><source type="image/avif" srcset="../../assets/img/card-arena/ue-trio-960.avif 960w, ../../assets/img/card-arena/ue-trio-1280.avif 1280w" sizes="34vw"><img src="../../assets/img/card-arena/ue-trio-1280.webp" srcset="../../assets/img/card-arena/ue-trio-960.webp 960w, ../../assets/img/card-arena/ue-trio-1280.webp 1280w" sizes="34vw" width="1280" height="520" alt="" loading="lazy" decoding="async" ></picture>
+      </aside>
+    </div>
+  </section>
+
+
+  <div class="wrap book">
+    <nav class="folio" aria-label="Chapters">
+      <p class="now" aria-live="off">Card Arena</p>
+      <ol>
+        <li><a href="#play" data-folio="00 · Play it">Play it</a></li>
+        <li><a href="#naming" data-folio="01 · Naming validator">Naming validator</a></li>
+        <li><a href="#foil" data-folio="02 · Holographic foil">Holographic foil</a></li>
+        <li><a href="#pipeline" data-folio="03 · Card pipeline">Card pipeline</a></li>
+        <li><a href="#vfx" data-folio="04 · VFX">VFX</a></li>
+        <li><a href="#perf" data-folio="05 · Performance overlay">Performance overlay</a></li>
+        <li><a href="#polish" data-folio="06 · Card polish">Card polish</a></li>
+        <li><a href="#scene" data-folio="07 · Scene and web build">Scene and web build</a></li>
+        <li><a href="#readability" data-folio="08 · Card readability">Card readability</a></li>
+        <li><a href="#unreal" data-folio="09 · Unreal port">Unreal port</a></li>
+        <li><a href="#credits" data-folio="Credits">Credits</a></li>
+      </ol>
+    </nav>
+
+    <div class="chapters">
+            <section class="chapter" id="play" aria-labelledby="play-title">
+        <header><p class="no">00</p><h2 id="play-title">Play it in the browser</h2></header>
+        <p class="standfirst">The live build. Hover a card to tilt it and see the foil. <code>S</code> summons the hand, <code>D</code> dissolves a card, <code>W</code> casts the board wipe from the mouse, <code>B</code> switches optimised and unoptimised faces, <code>F1</code> shows the performance overlay.</p>
+        <div class="demo" data-src="../../demo/card-arena/index.html" data-title="Card Arena, playable demo">
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/board-640.avif 640w, ../../assets/img/card-arena/board-1280.avif 1280w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/board-1280.webp" srcset="../../assets/img/card-arena/board-640.webp 640w, ../../assets/img/card-arena/board-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 70vw" width="1280" height="720" alt="" loading="lazy" decoding="async" ></picture>
+          <div class="demo-cta">
+            <button class="btn" type="button">Load the demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+</button>
+            <p>About 16 MB compressed (51 MB uncompressed). Needs WebGL 2; best on a desktop GPU. Nothing downloads until you press the button.</p>
+          </div>
+        </div>
+        <p class="demo-note">The first one or two seconds stutter while the browser compiles shaders. After that it holds steady at 0.3–0.6 ms of render CPU per frame.</p>
+      </section>
+
+            <section class="chapter" id="naming" aria-labelledby="naming-title">
+        <header><p class="no">01 · Tool</p><h2 id="naming-title">Naming validator</h2></header>
+        <p class="standfirst">Windows paths are case-insensitive; the web build is not. A scene that loads <code>res://Art/Card.png</code> when the file is <code>art/card.png</code> works on the artist’s machine and breaks in the browser, late and with no clear culprit.</p>
+        <h3>Approach</h3>
+        <ul>
+          <li>A written convention designed so that every rule can be checked by code. The rules are data, so changing the convention never touches the logic.</li>
+          <li>One validator with two entry points: an EditorPlugin dock that re-validates when files change (debounced, so importing 50 files triggers one pass) and jumps to the file on double-click, and a headless CLI with 0/1 exit codes and JSON output for a pre-commit hook or CI.</li>
+          <li>11 rules, from errors to warnings: snake_case, case collisions, <strong><code>res://</code> references whose casing does not match the file</strong>, prefix per type, folder, power-of-two and max texture size (read from the PNG header without decoding), normal-map import settings, scene and script pairing.</li>
+          <li>It suggests the right name but never renames on its own, because renaming breaks references.</li>
+        </ul>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <caption>Result</caption>
+          <tbody>
+            <tr><th scope="row">Whole project validated</th><td class="m"><strong>18 ms</strong></td><td>11 files and 21 folders, 0 errors</td></tr>
+            <tr><th scope="row">Planted mistakes caught</th><td class="m"><strong>5 / 5</strong></td><td>each with a suggested fix; the CLI exits with code 1</td></tr>
+            <tr><th scope="row">When the casing bug shows up</th><td class="m">export → <strong>save</strong></td><td>in the editor, on the file that causes it</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+            <section class="chapter" id="foil" aria-labelledby="foil-title">
+        <header><p class="no">02 · Shader</p><h2 id="foil-title">Holographic foil with parallax</h2></header>
+        <p class="standfirst">A foil card has to change as it tilts: the rainbow slides, light sweeps across it, and the art sits beneath the frame. On WebGL 2 there are no screen-space reflections or cheap probes, and it may not cost a single extra draw call.</p>
+        <figure class="compare tall">
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/foil-before-640.avif 640w, ../../assets/img/card-arena/foil-before-1280.avif 1280w" sizes="(max-width: 900px) 92vw, 560px"><img src="../../assets/img/card-arena/foil-before-1280.webp" srcset="../../assets/img/card-arena/foil-before-640.webp 640w, ../../assets/img/card-arena/foil-before-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 560px" width="1280" height="1440" alt="The card with the foil and parallax switched off." loading="lazy" decoding="async" ></picture>
+          <div class="after"><picture><source type="image/avif" srcset="../../assets/img/card-arena/foil-after-640.avif 640w, ../../assets/img/card-arena/foil-after-1280.avif 1280w" sizes="(max-width: 900px) 92vw, 560px"><img src="../../assets/img/card-arena/foil-after-1280.webp" srcset="../../assets/img/card-arena/foil-after-640.webp 640w, ../../assets/img/card-arena/foil-after-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 560px" width="1280" height="1440" alt="The same card with the holographic foil shader." loading="lazy" decoding="async" ></picture></div>
+          <input type="range" min="0" max="100" value="50" aria-label="Before and after: drag to compare the card with the foil off and on">
+          <div class="handle" aria-hidden="true"></div>
+          <span class="tag l">Foil off</span><span class="tag r">Foil shader</span>
+        </figure>
+        <h3>Approach: one surface shader, four steps</h3>
+        <ol class="steps">
+          <li><strong>View direction in the card’s own space.</strong> <code>VIEW</code>, <code>TANGENT</code>, <code>BINORMAL</code> and <code>NORMAL</code> are all in view space, so dotting <code>VIEW</code> with each axis gives the direction to the camera in the card’s basis. From there, the effect only depends on how tilted the card is relative to the viewer.</li>
+          <li><strong>Window parallax.</strong> Art at depth <em>d</em> below the frame, seen at tilt (x, y, z), appears offset by <em>d·(x, y)/z</em> by similar triangles. I offset the art UVs by that much but cut the window with the un-offset UVs, so the frame stays on the surface and the art sits inside. <em>z</em> is clamped to 0.3 so grazing angles don’t explode.</li>
+          <li><strong>Rainbow and light band.</strong> A cosine palette (three cosines a third of a turn apart) indexed by position along a diagonal plus view angle, so tilting slides the rainbow. A band of <code>cos</code> raised to a power sweeps with the same phase.</li>
+          <li><strong>Glitter without time.</strong> Each noise texel has a fixed value; add the view phase and keep the fractional part, and different texels cross the threshold as the card tilts.</li>
+        </ol>
+<pre tabindex="0"><code>vec3 V = vec3(dot(VIEW, TANGENT), dot(VIEW, BINORMAL), dot(VIEW, NORMAL));
+vec2 art_uv = UV + depth * V.xy / max(V.z, 0.3);    // window parallax
+float phase = dot(UV, diag) + dot(V.xy, tilt_gain);
+vec3 rainbow = 0.5 + 0.5 * cos(TAU * (phase + vec3(0.0, 0.333, 0.667)));
+float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
+        <h3>What I fixed once I saw it on screen</h3>
+        <ul>
+          <li>The glitter looked like TV static. Mipmaps averaged the noise to about 0.5, which broke the threshold trick. Nearest filtering with no mipmaps, lower density, and glitter only inside the light band fixed it.</li>
+          <li>The rainbow drowned the art. Outside the band only 8% remains.</li>
+          <li>A tilting card clipped into the felt: rotating about its centre sinks one edge by <em>half-card·sin(angle)</em>, so the card now lifts by exactly that.</li>
+        </ul>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <caption>GPU cost against a StandardMaterial3D with the same texture</caption>
+          <thead><tr><th>Case</th><th>Resolution</th><th class="m">Standard</th><th class="m">Foil</th><th>Difference</th></tr></thead>
+          <tbody>
+            <tr><td>1 card, close up</td><td>1920×1080</td><td class="m">0.82 ms</td><td class="m">0.68 ms</td><td>within noise</td></tr>
+            <tr><td>10 cards</td><td>1280×720</td><td class="m">0.56 ms</td><td class="m">0.64 ms</td><td class="m">+0.08 ms</td></tr>
+            <tr><td>10 cards</td><td>1920×1080</td><td class="m">0.83 ms</td><td class="m">0.92 ms</td><td class="m"><strong>+0.09 ms</strong></td></tr>
+          </tbody>
+        </table></div>
+        <p>About 0.5% of a 60 FPS frame on a desktop GPU, three texture reads per pixel, and two draw calls per card, the same as a standard material. A generic slider panel reads the shader’s uniforms and builds one slider per <code>hint_range</code> (15 here) with a before/after toggle, and I reused it for every effect after this one.</p>
+      </section>
+
+            <section class="chapter" id="pipeline" aria-labelledby="pipeline-title">
+        <header><p class="no">03 · Pipeline</p><h2 id="pipeline-title">Card pipeline: data, art, atlas</h2></header>
+        <p class="standfirst">Ten original cards had to reach the table from data, with no third-party or AI art, and as cheaply as possible on the web. The first version drew every text with a <code>Label3D</code>: 75 draw calls for a hand of five, 61% of them text.</p>
+        <figure class="compare">
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/hand-labels-640.avif 640w, ../../assets/img/card-arena/hand-labels-1280.avif 1280w, ../../assets/img/card-arena/hand-labels-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/hand-labels-1920.webp" srcset="../../assets/img/card-arena/hand-labels-640.webp 640w, ../../assets/img/card-arena/hand-labels-1280.webp 1280w, ../../assets/img/card-arena/hand-labels-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 70vw" width="1920" height="1080" alt="The hand drawn with Label3D text on each card." loading="lazy" decoding="async" ></picture>
+          <div class="after"><picture><source type="image/avif" srcset="../../assets/img/card-arena/hand-baked-640.avif 640w, ../../assets/img/card-arena/hand-baked-1280.avif 1280w, ../../assets/img/card-arena/hand-baked-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/hand-baked-1920.webp" srcset="../../assets/img/card-arena/hand-baked-640.webp 640w, ../../assets/img/card-arena/hand-baked-1280.webp 1280w, ../../assets/img/card-arena/hand-baked-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 70vw" width="1920" height="1080" alt="The same hand drawn with faces baked into an atlas." loading="lazy" decoding="async" ></picture></div>
+          <input type="range" min="0" max="100" value="50" aria-label="Before and after: Label3D text versus baked faces">
+          <div class="handle" aria-hidden="true"></div>
+          <span class="tag l">Label3D · 75 draw calls</span><span class="tag r">Atlas · 29</span>
+        </figure>
+        <h3>Data to generator</h3>
+        <p>A JSON file is the single source of truth. A schema validates every field before anything is written, all or nothing, with readable errors per card. The generator writes one resource per card, is idempotent (unchanged data means no git diff), deletes orphans and runs from an editor menu or a CLI.</p>
+        <h3>Public-domain art, graded per faction</h3>
+        <p>Ten paintings from the Met’s Open Access programme (CC0), each licence checked twice. A headless script crops each to the art window, downsizes with Lanczos to 512×392 and applies a per-faction grade defined in data: exposure, contrast, saturation, and a three-stop gradient map blended at 30–40%. Every painting keeps its own colour, but a faction’s shadows and highlights tint the same way.</p>
+        <figure class="wide">
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/grading-sheet-1300.avif 1300w, ../../assets/img/card-arena/grading-sheet-2626.avif 2626w" sizes="(max-width: 900px) 100vw, 80vw"><img src="../../assets/img/card-arena/grading-sheet-2626.webp" srcset="../../assets/img/card-arena/grading-sheet-1300.webp 1300w, ../../assets/img/card-arena/grading-sheet-2626.webp 2626w" sizes="(max-width: 900px) 100vw, 80vw" width="2626" height="410" alt="Contact sheet: each of the ten paintings before and after the faction grade." loading="lazy" decoding="async" ></picture>
+          <figcaption>Before and after the grade. The sheet is generated by the same script, so it never goes out of date.</figcaption>
+        </figure>
+        <figure class="wide">
+          <div class="frame clip" data-anim="../../assets/img/card-arena/anim-gallery.webp"><picture><source type="image/avif" srcset="../../assets/img/card-arena/gallery-640.avif 640w, ../../assets/img/card-arena/gallery-1280.avif 1280w" sizes="(max-width: 900px) 100vw, 80vw"><img src="../../assets/img/card-arena/gallery-1280.webp" srcset="../../assets/img/card-arena/gallery-640.webp 640w, ../../assets/img/card-arena/gallery-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 80vw" width="1280" height="720" alt="The generated cards in the gallery view, one per faction, each with its graded art and foil." loading="lazy" decoding="async" ></picture></div>
+          <figcaption>Every card in this gallery comes out of the JSON, the grade and the atlas.</figcaption>
+        </figure>
+        <h3>Faces baked into one atlas</h3>
+        <ul>
+          <li>The face (frame, border, text) is a 2D scene rendered in a SubViewport at 1 px/mm, downsized with Lanczos and with the art window cut into alpha.</li>
+          <li>Faces and art for all ten cards pack into one 2048² atlas with 4 px gutters against mip and filter bleeding, VRAM-compressed with mipmaps.</li>
+          <li>One material for every card. Each card picks its cell through instance uniforms, so mesh and material stay unique and nothing is rebuilt.</li>
+          <li>Close up, baked text looks soft (559 texels, DXT5). Hovering a card zooms that one card to the camera and swaps it to Label3D with the 512 px art, then back to the atlas.</li>
+        </ul>
+        <figure>
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/labels-vs-baked-800.avif 800w, ../../assets/img/card-arena/labels-vs-baked-1592.avif 1592w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/labels-vs-baked-1592.webp" srcset="../../assets/img/card-arena/labels-vs-baked-800.webp 800w, ../../assets/img/card-arena/labels-vs-baked-1592.webp 1592w" sizes="(max-width: 900px) 92vw, 70vw" width="1592" height="1080" alt="Close-up comparison of Label3D text and baked atlas text." loading="lazy" decoding="async" ></picture>
+          <figcaption>The limit that justifies the hybrid zoom: baked text (right) is soft up close.</figcaption>
+        </figure>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <caption>Result</caption>
+          <thead><tr><th><span class="visually-hidden">Measure</span></th><th class="m">Label3D</th><th class="m">Atlas</th><th>Change</th></tr></thead>
+          <tbody>
+            <tr><td>Draw calls, hand of 5 (whole scene)</td><td class="m">75</td><td class="m"><strong>29</strong></td><td class="m">−61%</td></tr>
+            <tr><td>Primitives, whole scene</td><td class="m">1462</td><td class="m"><strong>178</strong></td><td class="m">−88%</td></tr>
+            <tr><td>Card materials</td><td>1 per card</td><td><strong>1 shared</strong></td><td></td></tr>
+            <tr><td>Texture VRAM, whole scene</td><td class="m">~56.1 MB</td><td class="m">57.6 MB</td><td class="m">+1.5 MB</td></tr>
+            <tr><td>Generate 10 cards from JSON</td><td colspan="2" class="m">15–65 ms</td><td>second pass: “10 unchanged”</td></tr>
+            <tr><td>Source art → processed PNGs</td><td colspan="2" class="m">37 MB → 3.6 MB</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <p>The gain is in draw calls, not memory: the compressed atlas costs about what the loose art and glyphs saved. On WebGL each draw call is CPU time, so it grows with every card on the table: 20 cards would be about 320 draw calls without the atlas and about 120 with it.</p>
+      </section>
+
+            <section class="chapter" id="vfx" aria-labelledby="vfx-title">
+        <header><p class="no">04 · VFX</p><h2 id="vfx-title">Dissolve, summon and board wipe</h2></header>
+        <p class="standfirst">Three moments with visual weight, under four constraints: everything runs on WebGL 2 (no compute, no CompositorEffect, no reliable GPU particles), the cards keep their one shared material, the cost outside an effect is zero, and every effect has sliders and a before view.</p>
+
+        <h3>Dissolve</h3>
+        <figure class="compare tall">
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/dissolve-before-640.avif 640w, ../../assets/img/card-arena/dissolve-before-1280.avif 1280w" sizes="(max-width: 900px) 92vw, 560px"><img src="../../assets/img/card-arena/dissolve-before-1280.webp" srcset="../../assets/img/card-arena/dissolve-before-640.webp 640w, ../../assets/img/card-arena/dissolve-before-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 560px" width="1280" height="1440" alt="The same moment of the dissolve as a plain cut, with the char and glowing edge turned off." loading="lazy" decoding="async" ></picture>
+          <div class="after"><picture><source type="image/avif" srcset="../../assets/img/card-arena/dissolve-after-640.avif 640w, ../../assets/img/card-arena/dissolve-after-1280.avif 1280w" sizes="(max-width: 900px) 92vw, 560px"><img src="../../assets/img/card-arena/dissolve-after-1280.webp" srcset="../../assets/img/card-arena/dissolve-after-640.webp 640w, ../../assets/img/card-arena/dissolve-after-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 560px" width="1280" height="1440" alt="The card halfway through the dissolve, with a burning edge." loading="lazy" decoding="async" ></picture></div>
+          <input type="range" min="0" max="100" value="50" aria-label="Before and after: dissolve">
+          <div class="handle" aria-hidden="true"></div>
+          <span class="tag l">Plain cut</span><span class="tag r">Char and edge</span>
+        </figure>
+        <ul>
+          <li>A threshold over noise: <code>t = mix(-w, 1, p)</code>; a pixel survives if <code>n ≥ t</code>, and the edge is <code>1 − smoothstep(t, t + w, n)</code>. Cut and edge come from the same values, in the same pass. With alpha scissor, the shadow burns too.</li>
+          <li>The noise is a 128² texture generated at load, sampled in object space so the face (a plane) and the edge (a box) burn with the same pattern.</li>
+          <li>Progress and faction colour are instance uniforms, so the shared material survives. 48 CPU particles of ash cost one draw call, only while emitting.</li>
+        </ul>
+
+        <h3>Summon</h3>
+        <figure>
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/summon-sequence-1300.avif 1300w, ../../assets/img/card-arena/summon-sequence-2600.avif 2600w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/summon-sequence-2600.webp" srcset="../../assets/img/card-arena/summon-sequence-1300.webp 1300w, ../../assets/img/card-arena/summon-sequence-2600.webp 2600w" sizes="(max-width: 900px) 92vw, 70vw" width="2600" height="688" alt="Four frames of the summon: the rune circle draws itself, the card materialises out of the dissolve and lands." loading="lazy" decoding="async" ></picture>
+        </figure>
+        <ul>
+          <li>The rune circle is polar UVs on one additive quad, with no textures: <code>r = length(p)</code> for rings, <code>fract(a01·N)</code> for slices, <code>floor(a01·N)</code> as a per-rune seed, two polygons in polar form for the hexagram, and <code>fwidth</code> for one-pixel antialiasing at any distance.</li>
+          <li>The card materialises with the same dissolve run backwards. No new shader.</li>
+          <li>The shockwave starts at the card’s edge, not its centre (from the game camera the card hides its own centre): the growing isoline of a rounded-rectangle SDF.</li>
+        </ul>
+
+        <h3>Board wipe</h3>
+        <figure class="compare">
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/wipe-before-640.avif 640w, ../../assets/img/card-arena/wipe-before-1280.avif 1280w, ../../assets/img/card-arena/wipe-before-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/wipe-before-1920.webp" srcset="../../assets/img/card-arena/wipe-before-640.webp 640w, ../../assets/img/card-arena/wipe-before-1280.webp 1280w, ../../assets/img/card-arena/wipe-before-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 70vw" width="1920" height="1080" alt="The board before the wipe." loading="lazy" decoding="async" ></picture>
+          <div class="after"><picture><source type="image/avif" srcset="../../assets/img/card-arena/wipe-b-640.avif 640w, ../../assets/img/card-arena/wipe-b-1280.avif 1280w, ../../assets/img/card-arena/wipe-b-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/wipe-b-1920.webp" srcset="../../assets/img/card-arena/wipe-b-640.webp 640w, ../../assets/img/card-arena/wipe-b-1280.webp 1280w, ../../assets/img/card-arena/wipe-b-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 70vw" width="1920" height="1080" alt="The wipe's shockwave crossing the board." loading="lazy" decoding="async" ></picture></div>
+          <input type="range" min="0" max="100" value="50" aria-label="Before and after: board wipe">
+          <div class="handle" aria-hidden="true"></div>
+        </figure>
+        <ul>
+          <li>The Compatibility renderer has no post-processing stack, so this is a full-screen <code>ColorRect</code> in a CanvasLayer reading <code>hint_screen_texture</code>.</li>
+          <li>A radial wave in screen space, aspect-corrected: <code>d = length((SCREEN_UV − origin) · vec2(w/h, 1))</code>. Without the correction it would be an ellipse at 16:9. Distortion and chromatic aberration at the front; flash, Rec.709 desaturation and darkening behind it.</li>
+          <li>Each card dissolves when the wave reaches it: its delay is its screen distance, with the same formula, divided by the front speed.</li>
+          <li>Reading the screen forces a copy, because a GPU cannot sample the texture it is rendering into. At 1080p that is 8.3 MB read and written per frame, so the node is only visible while the effect plays, and it uses linear filtering without mipmaps (+33% memory saved).</li>
+        </ul>
+
+        <h3>Shader prewarming</h3>
+        <p>The first time a material draws, the driver compiles it in that frame: a hitch right as the effect starts, worse in the browser. At load, every effect material is drawn once, inside the frustum but invisible (scaled to 0.001 and discarded, or black on an additive blend).</p>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <caption>Result at 1080p (medians; GPU times vary ±0.2 ms between runs)</caption>
+          <thead><tr><th>Piece</th><th>Outside the effect</th><th>During the effect</th></tr></thead>
+          <tbody>
+            <tr><td>Dissolve</td><td class="m"><strong>0</strong></td><td>+1 draw call (ash); no measurable GPU change</td></tr>
+            <tr><td>Summon</td><td class="m"><strong>0</strong></td><td>+2 draw calls per card; whole hand 29 → 30–36</td></tr>
+            <tr><td>Board wipe</td><td class="m"><strong>0</strong></td><td>+1 draw call and a screen copy, +0.1–0.3 ms GPU</td></tr>
+            <tr><td>First frame of the dissolve</td><td class="m">5.3 / 6.0 / 5.4 ms</td><td class="m">with prewarm: <strong>0.8 / 1.8 / 0.8 ms</strong></td></tr>
+          </tbody>
+        </table></div>
+        <div class="honest">
+          <h3>Honest reading</h3>
+          <ul>
+            <li>The dissolve is cheap but flat: no geometry deformation and no heat haze.</li>
+            <li>The procedural runes look generic. A 256 px glyph sheet would give them character.</li>
+            <li>The screen-copy cost was measured on a desktop GPU. On integrated GPUs and phones, bandwidth matters much more.</li>
+          </ul>
+        </div>
+      </section>
+
+            <section class="chapter" id="perf" aria-labelledby="perf-title">
+        <header><p class="no">05 · Optimisation</p><h2 id="perf-title">Performance overlay</h2></header>
+        <p class="standfirst">Earlier pieces claim “this saves draw calls” or “this costs nothing”. That has to be visible in game, on one key, and the instrument must not distort what it measures.</p>
+        <figure class="compare">
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/overlay-unoptimized-640.avif 640w, ../../assets/img/card-arena/overlay-unoptimized-1280.avif 1280w, ../../assets/img/card-arena/overlay-unoptimized-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/overlay-unoptimized-1920.webp" srcset="../../assets/img/card-arena/overlay-unoptimized-640.webp 640w, ../../assets/img/card-arena/overlay-unoptimized-1280.webp 1280w, ../../assets/img/card-arena/overlay-unoptimized-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 70vw" width="1920" height="1080" alt="The overlay in unoptimised mode." loading="lazy" decoding="async" ></picture>
+          <div class="after"><picture><source type="image/avif" srcset="../../assets/img/card-arena/overlay-optimized-640.avif 640w, ../../assets/img/card-arena/overlay-optimized-1280.avif 1280w, ../../assets/img/card-arena/overlay-optimized-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/overlay-optimized-1920.webp" srcset="../../assets/img/card-arena/overlay-optimized-640.webp 640w, ../../assets/img/card-arena/overlay-optimized-1280.webp 1280w, ../../assets/img/card-arena/overlay-optimized-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 70vw" width="1920" height="1080" alt="The overlay in optimised mode." loading="lazy" decoding="async" ></picture></div>
+          <input type="range" min="0" max="100" value="50" aria-label="Before and after: unoptimised versus optimised mode">
+          <div class="handle" aria-hidden="true"></div>
+          <span class="tag l">Unoptimised</span><span class="tag r">Optimised</span>
+        </figure>
+        <ul>
+          <li>FPS and frame time (average, minimum, maximum over 180 frames), CPU and GPU time, draw calls, objects, primitives, VRAM and a frame-time graph.</li>
+          <li>Counters go into a fixed ring buffer every frame; text is rebuilt four times a second, because re-shaping a Label is the expensive part; the graph is one Control with <code>draw_polyline</code>.</li>
+          <li>On the web, GPU time depends on <code>EXT_disjoint_timer_query_webgl2</code>, which many browsers disable. The overlay then shows “n/a” instead of a misleading 0.</li>
+          <li><code>B</code> switches optimised and unoptimised faces, <code>F2</code> card shadows, <code>F3</code> shader prewarm.</li>
+        </ul>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <caption>Optimised against unoptimised (overlay hidden, shadows on)</caption>
+          <thead><tr><th>Faces</th><th class="m">Draw calls</th><th class="m">Primitives</th><th class="m">CPU render</th><th class="m">GPU</th></tr></thead>
+          <tbody>
+            <tr><td>Unoptimised (Label3D)</td><td class="m">80</td><td class="m">2756</td><td class="m">0.62 ms</td><td class="m">0.67 ms</td></tr>
+            <tr><td>Optimised (atlas)</td><td class="m"><strong>34</strong></td><td class="m"><strong>188</strong></td><td class="m"><strong>0.50 ms</strong></td><td class="m">0.74 ms</td></tr>
+            <tr><td>Saving</td><td class="m">−57%</td><td class="m">−93%</td><td class="m">−0.12 ms</td><td>about the same</td></tr>
+          </tbody>
+        </table></div>
+        <p>The saving is on the CPU, in draw calls, which is exactly what costs most on WebGL. The GPU barely moves because five cards at 1080p are not the bottleneck. The overlay itself costs 105–129 µs per text update and 6 draw calls to draw its glyphs, so <code>F1</code> hides it completely and a hidden overlay does not update.</p>
+      </section>
+
+            <section class="chapter" id="polish" aria-labelledby="polish-title">
+        <header><p class="no">06 · Shader</p><h2 id="polish-title">Card polish</h2></header>
+        <p class="standfirst">The cards worked technically but looked like flat coloured rectangles. They had to read as physical objects without breaking the shared material, the atlas or the draw-call budget.</p>
+        <figure class="compare">
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/polish-before-640.avif 640w, ../../assets/img/card-arena/polish-before-1280.avif 1280w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/polish-before-1280.webp" srcset="../../assets/img/card-arena/polish-before-640.webp 640w, ../../assets/img/card-arena/polish-before-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 70vw" width="1280" height="420" alt="Five cards before the polish pass." loading="lazy" decoding="async" ></picture>
+          <div class="after"><picture><source type="image/avif" srcset="../../assets/img/card-arena/polish-after-640.avif 640w, ../../assets/img/card-arena/polish-after-1280.avif 1280w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/polish-after-1280.webp" srcset="../../assets/img/card-arena/polish-after-640.webp 640w, ../../assets/img/card-arena/polish-after-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 70vw" width="1280" height="420" alt="The same cards after the polish pass." loading="lazy" decoding="async" ></picture></div>
+          <input type="range" min="0" max="100" value="50" aria-label="Before and after: card polish">
+          <div class="handle" aria-hidden="true"></div>
+        </figure>
+        <ul>
+          <li><strong>A procedural frame from signed distance fields:</strong> bevel, double fillet, rivets, filigree, name plate, faceted cost gem and faction icon. Height comes from the SDFs and the normal from finite differences (three evaluations per pixel). The metal reflects a faked studio gradient, so a highlight runs along the bevels as the card tilts.</li>
+          <li><strong>Why not a baked normal map:</strong> a second 2048² atlas would cost about 5.3 MB of VRAM with BC5, or 16 MB uncompressed on browsers without BC5. In the shader it costs 0 bytes, stays sharp at any zoom and is tuned with sliders.</li>
+          <li><strong>Foil by rarity and faction</strong> in one shader. Five factions × three rarities as <code>#define</code> variants would be 15 shaders and 15 materials. Instead, faction and rarity arrive as instance uniforms and pick a branch; every pixel in a draw call takes the same branch, so the GPU does not diverge.</li>
+          <li><strong>Physicality:</strong> a damped spring for the tilt (<code>a = k(target − x) − c·v</code>, ω = 10, ζ = 0.55, semi-implicit Euler in 1/120 s substeps so it stays stable at 30 fps on the web), corner bend in the vertex shader, and a soft SDF contact shadow that grows and fades with height.</li>
+        </ul>
+        <figure class="wide">
+          <div class="frame clip" data-anim="../../assets/img/card-arena/anim-flip.webp"><picture><source type="image/avif" srcset="../../assets/img/card-arena/polish-after-640.avif 640w, ../../assets/img/card-arena/polish-after-1280.avif 1280w" sizes="(max-width: 900px) 100vw, 80vw"><img src="../../assets/img/card-arena/polish-after-1280.webp" srcset="../../assets/img/card-arena/polish-after-640.webp 640w, ../../assets/img/card-arena/polish-after-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 80vw" width="1280" height="420" alt="Cards being dealt face down and flipping over, with a procedural guilloché back, a spring landing and a contact shadow." loading="lazy" decoding="async" ></picture></div>
+          <figcaption>Deal and flip, in motion: procedural guilloché back, spring landing, contact shadow.</figcaption>
+        </figure>
+        <figure class="wide">
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/flip-sequence-1188.avif 1188w, ../../assets/img/card-arena/flip-sequence-2376.avif 2376w" sizes="(max-width: 900px) 100vw, 80vw"><img src="../../assets/img/card-arena/flip-sequence-2376.webp" srcset="../../assets/img/card-arena/flip-sequence-1188.webp 1188w, ../../assets/img/card-arena/flip-sequence-2376.webp 2376w" sizes="(max-width: 900px) 100vw, 80vw" width="2376" height="189" alt="Frames of a card being dealt face down and flipping over." loading="lazy" decoding="async" ></picture>
+          <figcaption>The same flip, frame by frame.</figcaption>
+        </figure>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <caption>Cost of the polish pass</caption>
+          <thead><tr><th><span class="visually-hidden">Measure</span></th><th class="m">Before</th><th class="m">After</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>New textures / VRAM</td><td class="m">–</td><td class="m"><strong>0 B</strong></td><td>all procedural, reusing existing noise</td></tr>
+            <tr><td>Draw calls, still hand, optimised</td><td class="m">34</td><td class="m"><strong>36</strong></td><td>+1 dust, +1 vignette; the cards add 0</td></tr>
+            <tr><td>Draw calls, unoptimised</td><td class="m">80</td><td class="m">82</td><td>the gap holds at −46</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+            <section class="chapter" id="scene" aria-labelledby="scene-title">
+        <header><p class="no">07 · Scene and web</p><h2 id="scene-title">Scene and web build</h2></header>
+        <p class="standfirst">The table was a grey plane with ten rectangles. A screenshot had to look like a game without breaking the web build, where every light that touches an object draws it again and the download counts as much as the milliseconds.</p>
+        <figure class="wide">
+          <div class="frame clip" data-anim="../../assets/img/card-arena/anim-intro.webp"><picture><source type="image/avif" srcset="../../assets/img/card-arena/board-first-640.avif 640w, ../../assets/img/card-arena/board-first-1280.avif 1280w" sizes="(max-width: 900px) 100vw, 80vw"><img src="../../assets/img/card-arena/board-first-1280.webp" srcset="../../assets/img/card-arena/board-first-640.webp 640w, ../../assets/img/card-arena/board-first-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 80vw" width="1280" height="720" alt="The finished table with candles, a wooden frame, a bowl and a pocket watch; the camera settles in as the hand is dealt." loading="lazy" decoding="async" ></picture></div>
+          <figcaption>The opening of the web build, as it runs.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>Procedural wherever possible.</strong> Felt with fibres and stitching, wooden frame with leather and brass, plank floor and candles are shaders: 0 extra texture bytes.</li>
+          <li><strong>Card slots without meshes.</strong> Ten slot objects became a nearest-cell calculation in the felt shader: −10 draw calls.</li>
+          <li><strong>Fake candle light.</strong> Two real omni lights would draw every lit object once more per light. Instead, two global shader uniforms (position and flicker) are added as emission with a <code>1/(1 + 16x²)</code> falloff: a few ALU operations per pixel, 0 draw calls.</li>
+          <li><strong>CC0 props on a budget.</strong> Of five Poly Haven candidates, two stayed. The rest were cut with numbers: 42k–103k triangles, up to 20 meshes or 14 textures for a detail. The download tool rewrites the glTF so its textures follow the project’s naming at 512 px.</li>
+        </ul>
+        <h3>A bug that only happened on the web</h3>
+        <p>The first card in the hand rendered as a flat rectangle, only in the browser. Bisection: without shader prewarm, fine; with prewarm but without its card, fine. The extra card the prewarm dissolved at 0.001 scale corrupted another card’s instance uniforms on ANGLE/D3D11. It was not needed (the dissolve is a uniform branch of the shader the hand already draws), so now only the ash particles are prewarmed.</p>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <caption>Desktop, optimised, shadows on, overlay hidden (median of 240 frames)</caption>
+          <thead><tr><th>Scene</th><th class="m">Draw calls</th><th class="m">Primitives</th><th class="m">VRAM</th></tr></thead>
+          <tbody>
+            <tr><td>Grey table</td><td class="m">36</td><td class="m">2,910</td><td class="m">85–95 MB</td></tr>
+            <tr><td>Procedural table</td><td class="m"><strong>33</strong></td><td class="m">3,280</td><td class="m">106–109 MB</td></tr>
+            <tr><td>+ CC0 props</td><td class="m">38</td><td class="m">19,418</td><td class="m">115–122 MB</td></tr>
+          </tbody>
+        </table></div>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <caption>Web build (no threads, so no COOP/COEP headers; any static host works)</caption>
+          <thead><tr><th>File</th><th class="m">Size</th><th class="m">Gzipped</th></tr></thead>
+          <tbody>
+            <tr><td>index.wasm (engine)</td><td class="m">39.5 MB</td><td class="m">~10.2 MB</td></tr>
+            <tr><td>index.pck (game)</td><td class="m">11.1 MB</td><td class="m">~5.8 MB</td></tr>
+            <tr><td>Total</td><td class="m">51 MB</td><td class="m"><strong>~16 MB</strong></td></tr>
+          </tbody>
+        </table></div>
+        <div class="honest">
+          <h3>Honest reading</h3>
+          <ul>
+            <li>The engine is two thirds of the download. A custom export template without unused modules is the next big saving, before any more asset work.</li>
+            <li>The props alone add 1.9 MB gzipped and 16k triangles for two details. They stay because they sell the scene in screenshots, but they are the first thing to cut on mobile.</li>
+          </ul>
+        </div>
+      </section>
+
+            <section class="chapter" id="readability" aria-labelledby="readability-title">
+        <header><p class="no">08 · Art direction</p><h2 id="readability-title">Card readability</h2></header>
+        <p class="standfirst">The scene was technically complete, but the cards, the thing it exists to show, each took 1.5% of the screen, lay flat on the felt and used Godot’s default font. At a normal distance the rules text could not be read.</p>
+        <figure class="compare">
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/f7-board-before-640.avif 640w, ../../assets/img/card-arena/f7-board-before-1280.avif 1280w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/f7-board-before-1280.webp" srcset="../../assets/img/card-arena/f7-board-before-640.webp 640w, ../../assets/img/card-arena/f7-board-before-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 70vw" width="1280" height="720" alt="The table before the fill: the fanned hand faces the camera with the key light behind it, so the cards look dull." loading="lazy" decoding="async" ></picture>
+          <div class="after"><picture><source type="image/avif" srcset="../../assets/img/card-arena/f7-board-after-640.avif 640w, ../../assets/img/card-arena/f7-board-after-1280.avif 1280w" sizes="(max-width: 900px) 92vw, 70vw"><img src="../../assets/img/card-arena/f7-board-after-1280.webp" srcset="../../assets/img/card-arena/f7-board-after-640.webp 640w, ../../assets/img/card-arena/f7-board-after-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 70vw" width="1280" height="720" alt="The same table with the emissive fill on the hand and the board: the cards read clearly." loading="lazy" decoding="async" ></picture></div>
+          <input type="range" min="0" max="100" value="50" aria-label="Before and after: drag to compare the hand without and with the fill">
+          <div class="handle" aria-hidden="true"></div>
+          <span class="tag l">No fill</span><span class="tag r">Emissive fill</span>
+        </figure>
+        <ul>
+          <li><strong>Composition measured, not eyeballed.</strong> A script projects the corners of every card and of the table by hand, without the GPU, and reports how much of the screen they cover. It picked the camera (lower, closer, 38° FOV) and a fanned hand tilted 34° toward it.</li>
+          <li><strong>Fill light without lights.</strong> The key light hit the hand from behind (N·L ≈ 0.13). An OmniLight3D in Compatibility redraws everything it touches, so the fill is emission instead: <code>albedo · rest_fill</code>, 0.5 on the hand and 0.25 on the board.</li>
+          <li><strong>Baked text with real alpha.</strong> Each face is baked twice, over black and over white. Since 2D blends as <code>colour·a + bg·(1−a)</code>, the pair gives exact coverage: <code>a = 1 − (W − B)</code>, <code>colour = B / a</code>. No more jagged outline from a colour threshold.</li>
+          <li><strong>Type by role, all OFL.</strong> Cinzel for names and numbers, Alegreya for rules text, JetBrains Mono for the overlay so figures don’t jitter. Long names shrink to fit with the same function on Label3D and on the baked face.</li>
+          <li><strong>Fan draw order.</strong> Godot sorts transparent objects by their centre, not per pixel, so side cards drew over the middle ones. Same height for every card plus a per-card <code>sorting_offset</code>, its sign checked against captures.</li>
+        </ul>
+        <div class="pair">
+          <figure><picture><source type="image/avif" srcset="../../assets/img/card-arena/f7-closeup-640.avif 640w" sizes="(max-width: 900px) 92vw, 34vw"><img src="../../assets/img/card-arena/f7-closeup-640.webp" srcset="../../assets/img/card-arena/f7-closeup-640.webp 640w" sizes="(max-width: 900px) 92vw, 34vw" width="640" height="720" alt="Cinder Colossus close up with the new type and no specular blotch on the art." loading="lazy" decoding="async" ></picture><figcaption>The white blotch was the key light’s specular on the art, not the foil: roughness 0.55 in the art window, and the foil fades where the art is already bright.</figcaption></figure>
+          <figure><picture><source type="image/avif" srcset="../../assets/img/card-arena/f7-dusk-640.avif 600w" sizes="(max-width: 900px) 92vw, 34vw"><img src="../../assets/img/card-arena/f7-dusk-640.webp" srcset="../../assets/img/card-arena/f7-dusk-640.webp 600w" sizes="(max-width: 900px) 92vw, 34vw" width="600" height="620" alt="Dusk Veil enlarged over the table, its night painting lifted by a per-card gamma." loading="lazy" decoding="async" ></picture><figcaption>Dusk Veil gets a per-card gamma in the grade: exposure alone kept its shadows black.</figcaption></figure>
+        </div>
+        <figure class="wide">
+          <div class="frame clip" data-anim="../../assets/img/card-arena/anim-f7-intro.webp"><picture><source type="image/avif" srcset="../../assets/img/card-arena/f7-board-after-640.avif 640w, ../../assets/img/card-arena/f7-board-after-1280.avif 1280w" sizes="(max-width: 900px) 100vw, 80vw"><img src="../../assets/img/card-arena/f7-board-after-1280.webp" srcset="../../assets/img/card-arena/f7-board-after-640.webp 640w, ../../assets/img/card-arena/f7-board-after-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 80vw" width="1280" height="720" alt="Camera fly-in and the summon of the board and the hand." loading="lazy" decoding="async" ></picture></div>
+          <figcaption>The new opening: camera fly-in, then the board and the hand are summoned.</figcaption>
+        </figure>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <caption>Cost of readability</caption>
+          <thead><tr><th><span class="visually-hidden">Measure</span></th><th class="m">Before</th><th class="m">After</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>Screen per hand card</td><td class="m">1.5%</td><td class="m"><strong>4.0%</strong></td><td>18% → 32% of the screen height</td></tr>
+            <tr><td>Mean luminance over the hand</td><td class="m">0.10</td><td class="m"><strong>0.29</strong></td><td>the emissive fill</td></tr>
+            <tr><td>Draw calls (optimised, shadows, overlay)</td><td class="m">44</td><td class="m">56</td><td>3 more cards on the board; the fill, alpha text and art window add 0</td></tr>
+            <tr><td>GPU at 1920×1080, RTX 2060</td><td class="m">1.8 ms</td><td class="m">1.5–2.4 ms</td><td></td></tr>
+            <tr><td>Web .pck</td><td class="m">11.1 MB</td><td class="m">11.55 MB</td><td>the fonts, 415 KB imported</td></tr>
+          </tbody>
+        </table></div>
+        <p class="fine">The playable demo above is still the previous build: the new one waits for a check on a real GPU.</p>
+      </section>
+
+            <section class="chapter" id="unreal" aria-labelledby="unreal-title">
+        <header><p class="no">09 · Technical test</p><h2 id="unreal-title">Unreal port</h2></header>
+        <p class="standfirst">Most studio job posts ask for Unreal materials and HLSL. So the foil and the dissolve were rebuilt in Unreal Engine 5.9 as a technical test: same math, one shared material for every card, and no hand-pasted code.</p>
+        <figure class="wide">
+          <picture><source type="image/avif" srcset="../../assets/img/card-arena/ue-trio-960.avif 960w, ../../assets/img/card-arena/ue-trio-1280.avif 1280w" sizes="(max-width: 900px) 100vw, 80vw"><img src="../../assets/img/card-arena/ue-trio-1280.webp" srcset="../../assets/img/card-arena/ue-trio-960.webp 960w, ../../assets/img/card-arena/ue-trio-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 80vw" width="1280" height="520" alt="Three cards rendered in Unreal 5.9: the base material, the holographic foil with its rainbow band, and the dissolve burning holes with a glowing edge." loading="lazy" decoding="async" ></picture>
+          <figcaption>Unreal 5.9: base, foil, dissolve. Rendered headless with a SceneCapture, no editor window. A shader test, not a beauty shot: the card reads flatter than in Godot.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>One source of truth.</strong> The HLSL lives in versioned files. A Python editor script reads them and builds the materials, the Custom nodes, every parameter and the instances, so the material and the repository cannot drift apart.</li>
+          <li><strong>Translate the spaces, not just the syntax.</strong> Godot needed <code>-BINORMAL</code> because its tangent space is OpenGL-style (Y+); Unreal’s is DirectX-style (Y−). Godot is Y-up in metres, Unreal Z-up in centimetres, so the dissolve noise moves from <code>.xz / 0.88</code> to <code>.xy / CardHeight</code>.</li>
+          <li><strong>FlipY settled with a test texture, not by eye.</strong> A quadrant pattern with exaggerated depth, captured from four sides: in all four the image slides away from the camera, as in Godot. No flip needed.</li>
+          <li><strong>Keep the draw-call budget.</strong> Godot’s per-card <code>instance uniform</code> becomes Custom Primitive Data, not one dynamic instance per card, which would break auto-instancing.</li>
+          <li><strong>Custom HLSL only where it earns it.</strong> The foil justifies it; the dissolve is also documented as a native node graph, the version an artist would maintain.</li>
+        </ul>
+        <div class="pair">
+          <figure><picture><source type="image/avif" srcset="../../assets/img/card-arena/ue-vs-godot-640.avif 640w, ../../assets/img/card-arena/ue-vs-godot-1045.avif 1045w" sizes="(max-width: 900px) 92vw, 34vw"><img src="../../assets/img/card-arena/ue-vs-godot-1045.webp" srcset="../../assets/img/card-arena/ue-vs-godot-640.webp 640w, ../../assets/img/card-arena/ue-vs-godot-1045.webp 1045w" sizes="(max-width: 900px) 92vw, 34vw" width="1045" height="680" alt="The dissolve side by side: Godot 4 Compatibility on the left, the Unreal 5.9 port on the right, with the same hole pattern and glowing edge." loading="lazy" decoding="async" ></picture><figcaption>Same parameters, not the same look: Unreal’s filmic tonemapper pushed the orange edge towards white, so the glow colour was made more saturated, (1, .45, .1) → (1, .28, .03).</figcaption></figure>
+          <figure><div class="frame clip" data-anim="../../assets/img/card-arena/anim-ue-orbit.webp"><picture><source type="image/avif" srcset="../../assets/img/card-arena/ue-orbit-640.avif 640w, ../../assets/img/card-arena/ue-orbit-1280.avif 1280w" sizes="(max-width: 900px) 92vw, 34vw"><img src="../../assets/img/card-arena/ue-orbit-1280.webp" srcset="../../assets/img/card-arena/ue-orbit-640.webp 640w, ../../assets/img/card-arena/ue-orbit-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 34vw" width="1280" height="720" alt="The foil card in Unreal seen from an orbiting camera, the rainbow band moving with the view." loading="lazy" decoding="async" ></picture></div><figcaption>The foil band follows the view as the camera orbits.</figcaption></figure>
+        </div>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <caption>Cost in Unreal 5.9 (Material Stats, Masked, Default Lit)</caption>
+          <thead><tr><th><span class="visually-hidden">Material</span></th><th class="m">Pixel</th><th class="m">Vertex</th><th class="m">Samplers</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>M_CardDissolve</td><td class="m">315</td><td class="m">136</td><td class="m">4</td><td>18 nodes. Most of it is Unreal’s base pass, not the effect</td></tr>
+            <tr><td>M_CardFoil</td><td class="m"><strong>418</strong></td><td class="m">140</td><td class="m">7</td><td>57 nodes: the foil adds about 100 pixel instructions</td></tr>
+            <tr><td>Foil core HLSL alone</td><td class="m">68</td><td class="m"></td><td class="m"></td><td>fxc SM5, 2 texture reads; dissolve core 26 and 1</td></tr>
+          </tbody>
+        </table></div>
+        <p class="fine">Compiles without warnings in fxc (SM5) and dxc (SM6), 0 errors in Unreal 5.9. Still to measure: draw calls for 100 cards, Custom Primitive Data against one dynamic instance per card.</p>
+      </section>
+
+            <section class="chapter" id="credits" aria-labelledby="credits-title">
+        <header><h2 id="credits-title">Credits</h2></header>
+        <p class="standfirst">All card art is public domain (CC0) from The Metropolitan Museum of Art’s Open Access programme, cropped, resized and colour-graded. Nothing was painted over or generated.</p>
+        <div class="table-scroll" tabindex="0"><table class="data">
+          <thead><tr><th>Card</th><th>Work</th><th>Artist</th></tr></thead>
+          <tbody>
+            <tr><td>Ember Whelp</td><td><a href="https://www.metmuseum.org/art/collection/search/471062">Dragon</a></td><td>Anonymous (Spain), after 1200</td></tr>
+            <tr><td>Cinder Colossus</td><td><a href="https://www.metmuseum.org/art/collection/search/438159">An Eruption of Vesuvius</a></td><td>Johan Christian Dahl, 1824</td></tr>
+            <tr><td>Tide Caller</td><td><a href="https://www.metmuseum.org/art/collection/search/11130">Northeaster</a></td><td>Winslow Homer, 1895</td></tr>
+            <tr><td>Undertow</td><td><a href="https://www.metmuseum.org/art/collection/search/45434">Under the Wave off Kanagawa</a></td><td>Katsushika Hokusai, ca. 1830–32</td></tr>
+            <tr><td>Mossback Warden</td><td><a href="https://www.metmuseum.org/art/collection/search/57317">Tortoises and Crabs</a></td><td>Shibata Zeshin, 19th century</td></tr>
+            <tr><td>Verdant Surge</td><td><a href="https://www.metmuseum.org/art/collection/search/10790">In the Woods</a></td><td>Asher Brown Durand, 1855</td></tr>
+            <tr><td>Dusk Veil</td><td><a href="https://www.metmuseum.org/art/collection/search/10183">A Waterfall, Moonlight</a></td><td>Ralph Albert Blakelock, by 1886</td></tr>
+            <tr><td>Hollow Lantern</td><td><a href="https://www.metmuseum.org/art/collection/search/54197">Main Street of the Yoshiwara on a Starlight Night</a></td><td>Utagawa Kunisada II, 1852–64</td></tr>
+            <tr><td>Aurum Sentinel</td><td><a href="https://www.metmuseum.org/art/collection/search/437742">Saint Michael and the Dragon</a></td><td>Spanish (Valencian) painter, ca. 1405</td></tr>
+            <tr><td>Sunforged Relic</td><td><a href="https://www.metmuseum.org/art/collection/search/10499">The Titan’s Goblet</a></td><td>Thomas Cole, 1833</td></tr>
+          </tbody>
+        </table></div>
+        <p class="credit-props">Props: bowl and pocket watch from Poly Haven (CC0).</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="field brass close next-project">
+    <div class="wrap">
+      <h2>More work is on the way.</h2>
+      <p>This portfolio grows with every project. In the meantime, the best way to reach me is LinkedIn.</p>
+      <div class="links">
+        <a class="btn dark" href="https://www.linkedin.com/in/jaume-mar%C3%ADn-86036927a" rel="me">LinkedIn <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+</a>
+        <a class="btn ghost" href="../../#work">Back to all work</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <p>Built by hand with HTML, CSS and a few hundred lines of JavaScript. No framework, no tracking. This load: <span data-live-weight>measuring…</span>. Press F1 for the full breakdown.</p>
+    <p>Type: Bricolage Grotesque and Martian Mono (SIL OFL). Card art: public domain, The Metropolitan Museum of Art Open Access (CC0).</p>
+  </div>
+</footer>
+
+</body>
+</html>

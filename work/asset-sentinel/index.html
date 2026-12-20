@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b100f">
+<link rel="preload" href="../../assets/fonts/bricolage-grotesque-opsz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/martian-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="../../assets/js/site.js"></script>
+
+<link rel="stylesheet" href="../../assets/css/home.css">
+<title>AssetSentinel · Jaume Marín</title>
+<meta name="description" content="AssetSentinel: a Python asset validation and budget pipeline for Unreal Engine 5.9. Texture memory 17.78 to 4.00 MB, errors 12 to 1, prop LOD0 61,452 to 4,762 triangles, with a before and after report.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AssetSentinel · Jaume Marín">
+<meta property="og:description" content="AssetSentinel: a Python asset validation and budget pipeline for Unreal Engine 5.9. Texture memory 17.78 to 4.00 MB, errors 12 to 1, prop LOD0 61,452 to 4,762 triangles, with a before and after report.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="sentinel">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="wordmark" href="../../" rel="home">Jaume Marín</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="../../#about">About</a></li>
+      <li><a href="../../#work">Work</a></li>
+      <li><a class="key" href="https://www.linkedin.com/in/jaume-mar%C3%ADn-86036927a" rel="me">LinkedIn</a></li>
+    </ul>
+  </nav>
+</header>
+
+
+<main id="main">
+  <section class="titlepage">
+    <div class="wrap">
+      <p class="crumbs"><a href="../../#work">Work</a> / AssetSentinel</p>
+      <h1>AssetSentinel</h1>
+      <p class="lede">A pipeline tool for Unreal Engine 5.9 that catches asset problems when they enter the project, not weeks later in a performance capture. An artist drops files in a folder; it imports them, checks every asset against budgets written as data, fixes what is safe to fix and writes a before and after report.</p>
+      <dl class="spec">
+        <dt>Role</dt><dd>Brief, budgets and review. Implemented with Claude Code sessions that I directed.</dd>
+        <dt>Engine</dt><dd>Unreal Engine 5.9, Python editor scripting, Data Validation, headless runs</dd>
+        <dt>Tests</dt><dd>18 unit tests on the rules, run outside the engine in milliseconds</dd>
+        <dt>Measured on</dt><dd>A sample drop of 5 textures, 3 meshes and 1 artist-made material, all procedural</dd>
+        <dt>Status</dt><dd>Working end to end. Next: changelist validation on submit.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="measure" aria-labelledby="measure-title">
+    <h2 class="visually-hidden" id="measure-title">Texture memory of the sample drop: 17.78 MB before, 4.00 MB after</h2>
+    <p class="measure-figure" aria-hidden="true"><span class="from">17.8</span><span class="arrow">→</span><span class="to">4.0</span></p>
+    <div class="measure-text">
+      <p class="measure-unit">MB of texture memory, full mip chain</p>
+      <p class="measure-cond">17.78 → 4.00 MB (−77.5%) on the sample drop, without touching a source file: the fix clamps <i>MaxTextureSize</i> and the 4K source stays in the asset.</p>
+    </div>
+    <dl class="measure-more">
+      <div><dt>Errors / warnings</dt><dd><b>12 / 4 → 1 / 1</b> the one left is on purpose</dd></div>
+      <div><dt>Prop LOD0 triangles, non-Nanite path</dt><dd><b>61,452 → 4,762</b> with a 4-step LOD chain</dd></div>
+      <div><dt>Most expensive material instance</dt><dd><b>468 → 277</b> pixel instructions</dd></div>
+      <div><dt>Whole pass inside the editor</dt><dd><b>~7 s</b> about 40 s headless with start-up</dd></div>
+    </dl>
+  </section>
+
+  <section class="chart sentinel-flow" aria-labelledby="flow-title">
+    <div class="chart-copy">
+      <h2 id="flow-title">One rule set, three entry points</h2>
+      <p>The rules never import Unreal. An adapter turns each asset into a plain dictionary first, so the checks are ordinary Python: unit-tested in milliseconds, and an engine API change breaks one adapter instead of every rule.</p>
+      <p>The same rules run as a headless CI gate with an exit code, inside the editor through Data Validation when an artist saves, and in the tests.</p>
+    </div>
+    <ol class="flow">
+      <li><b>importer.py</b><span>AssetImportTask through Interchange, routed to Props or Environment</span></li>
+      <li><b>facts.py</b><span>Unreal asset → plain dict. The only module that reads the engine</span></li>
+      <li><b>checks.py + rules.json</b><span>Pure Python rules against data budgets, two tiers</span></li>
+      <li><b>fixes.py</b><span>Safe fixes in a loop: scan → fix → rescan, at most 3 passes</span></li>
+      <li><b>report.py</b><span>JSON and a self-contained HTML report, before and after</span></li>
+      <li><b>validator.py</b><span>The same rules as an EditorValidatorBase in Data Validation</span></li>
+    </ol>
+  </section>
+
+  <section class="diptych" aria-labelledby="rules-title">
+    <div class="diptych-copy">
+      <h2 id="rules-title">Budgets are data</h2>
+      <p>A lead edits a JSON file, not Python. The <i>prop</i> tier models a lower-end target without Nanite, where a LOD chain is mandatory; <i>environment</i> is Nanite-first.</p>
+      <p>The material budget is relative to the engine: an absolute 250 instructions failed the engine’s own DefaultMaterial, which costs 300 in UE 5.9. The budget is now “baseline + N”, measured at run time.</p>
+    </div>
+    <figure class="code-fig">
+<pre tabindex="0"><code>"prop": {
+  "max_tris_lod0": 5000,
+  "nanite": "never",
+  "lod_required_above_tris": 1000,
+  "lod_chain": [1.0, 0.5, 0.25, 0.1],
+  "max_texture_size": 1024,
+  "collision_shape": "Box",
+  "max_material_slots": 2,
+  "max_pixel_instructions_over_baseline": 40,
+  "max_samplers": 6
+}</code></pre>
+      <figcaption>The prop tier in <i>rules.json</i>.</figcaption>
+    </figure>
+  </section>
+
+  <section class="sentinel-report" aria-labelledby="report-title">
+    <div class="report-copy">
+      <h2 id="report-title">Fixes change build settings, never source art</h2>
+      <ul>
+        <li>Clamp the texture size and set sRGB and compression from the role suffix: the packed <i>_ORM</i> mask arrived as sRGB colour.</li>
+        <li>Turn Nanite off on props, which is what reveals their missing LODs, then build the chain with LOD0 reduced to budget.</li>
+        <li>Add simple collision, rename to the convention (<i>barrel_final_v2</i> → <i>SM_Barrel</i>) and move instances onto the approved master.</li>
+        <li>No safe fix for “this shader is too expensive”: the instance moves off it, the one-off material is flagged and the gate stays red until a person decides.</li>
+      </ul>
+    </div>
+    <figure>
+      <picture><source type="image/avif" srcset="../../assets/img/sentinel/report-960.avif 960w, ../../assets/img/sentinel/report-1600.avif 1600w" sizes="(max-width: 760px) 92vw, 58vw"><img src="../../assets/img/sentinel/report-1600.webp" srcset="../../assets/img/sentinel/report-960.webp 960w, ../../assets/img/sentinel/report-1600.webp 1600w" sizes="(max-width: 760px) 92vw, 58vw" width="1600" height="833" alt="The HTML report AssetSentinel writes: a before and after table with errors 12 to 1, texture memory 17.78 to 4.0 MB, prop triangles 61,452 to 4,762 and material instructions 468 to 277." loading="lazy" decoding="async" ></picture>
+      <figcaption>The report the pipeline writes after every run.</figcaption>
+    </figure>
+  </section>
+
+  <section class="sentinel-editor" aria-labelledby="editor-title">
+    <h2 id="editor-title">What the artist sees on save</h2>
+    <div class="editor-grid">
+      <figure class="pending">
+        <p>Editor capture coming: the Message Log with Sentinel errors next to the Content Browser.</p>
+      </figure>
+      <ul class="log" aria-label="Messages from the validator on the sample drop">
+        <li class="err"><b>MAT_TOO_EXPENSIVE</b> 468 pixel instructions &gt; 420 (DefaultMaterial 300 + 120)</li>
+        <li class="err"><b>MAT_UNAPPROVED_PARENT</b> Parent chain ends in M_Rock_Wet, not an approved master (autofix available)</li>
+        <li class="err"><b>MESH_NO_COLLISION</b> No simple collision (autofix available)</li>
+        <li class="warn"><b>NAME_PREFIX</b> ‘barrel_diffuse’ does not follow T_&lt;Name&gt;; suggested: T_Barrel_D (autofix available)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="terms" aria-labelledby="lessons-title">
+    <ol class="terms-list">
+      <li><h3>Nanite on by default.</h3><p>Interchange enables Nanite on imported static meshes, which is invisible on a target that has no Nanite.</p></li>
+      <li><h3>Masks arrive as colour.</h3><p>Interchange detects <i>_N</i> normal maps, but imported the packed <i>_ORM</i> mask as sRGB, which shifts roughness and AO.</p></li>
+      <li><h3>The fallback lies.</h3><p>With Nanite on, the LOD0 triangle count is the fallback mesh: 3,596 triangles for a 240,000-triangle rock.</p></li>
+      <li><h3>Start-up order matters.</h3><p>The pythonscript commandlet starts Python before editor subsystems exist; ExecutePythonScript does not.</p></li>
+    </ol>
+    <h2 id="lessons-title">What I learned about UE 5.9</h2>
+  </section>
+
+  <section class="close" aria-labelledby="next-title">
+    <h2 id="next-title">Next: validate on submit, then real art.</h2>
+    <p>Hook the validator into changelist validation, add skeletal mesh and Niagara budgets, and run it on a CC0 asset pack to test the budgets against production-like art.</p>
+    <div class="actions">
+      <a class="btn dark" href="../../#work"><span>Back to all work</span></a>
+      <a class="link" href="https://www.linkedin.com/in/jaume-mar%C3%ADn-86036927a" rel="me">LinkedIn</a>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <p>Built by hand with HTML, CSS and a few hundred lines of JavaScript. No framework, no tracking. This load: <span data-live-weight>measuring…</span>. Press F1 for the full breakdown.</p>
+    <p>Type: Bricolage Grotesque and Martian Mono (SIL OFL). Card art: public domain, The Metropolitan Museum of Art Open Access (CC0).</p>
+  </div>
+</footer>
+
+</body>
+</html>
