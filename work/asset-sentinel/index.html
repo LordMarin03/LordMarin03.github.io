@@ -122,17 +122,10 @@
 
   <section class="sentinel-editor" aria-labelledby="editor-title">
     <h2 id="editor-title">What the artist sees on save</h2>
-    <div class="editor-grid">
-      <figure class="pending">
-        <p>Editor capture coming: the Message Log with Sentinel errors next to the Content Browser.</p>
-      </figure>
-      <ul class="log" aria-label="Messages from the validator on the sample drop">
-        <li class="err"><b>MAT_TOO_EXPENSIVE</b> 468 pixel instructions &gt; 420 (DefaultMaterial 300 + 120)</li>
-        <li class="err"><b>MAT_UNAPPROVED_PARENT</b> Parent chain ends in M_Rock_Wet, not an approved master (autofix available)</li>
-        <li class="err"><b>MESH_NO_COLLISION</b> No simple collision (autofix available)</li>
-        <li class="warn"><b>NAME_PREFIX</b> ‘barrel_diffuse’ does not follow T_&lt;Name&gt;; suggested: T_Barrel_D (autofix available)</li>
-      </ul>
-    </div>
+    <figure class="editor-shot" tabindex="0" aria-label="Editor capture, scrolls sideways on small screens">
+      <picture><source type="image/avif" srcset="../../assets/img/sentinel/editor-1228.avif 1228w" sizes="(max-width: 900px) 100vw, 86vw"><img src="../../assets/img/sentinel/editor-1228.webp" srcset="../../assets/img/sentinel/editor-1228.webp 1228w" sizes="(max-width: 900px) 100vw, 86vw" width="1228" height="502" alt="Unreal 5.9 Message Log after Data Validation on the props folder: red errors such as NAME_PREFIX, TEX_TOO_LARGE 4096 px exceeds the prop budget of 1024 px, MESH_NANITE_NOT_ALLOWED and TEX_MASK_SRGB, and yellow MESH_NO_COLLISION warnings, each marked autofix available." loading="lazy" decoding="async" ></picture>
+      <figcaption>Data Validation on the props of the sample drop, inside the editor. Every line names the rule, the number against the budget and whether the pipeline can fix it. The local file path is trimmed from each line.</figcaption>
+    </figure>
   </section>
 
   <section class="terms" aria-labelledby="lessons-title">

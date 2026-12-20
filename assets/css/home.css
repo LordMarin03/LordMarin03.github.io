@@ -337,3 +337,8 @@ body.sentinel .close .btn.dark { background: #0d1a08; }
   .flow span { grid-column: 2; }
   .sentinel-report, .editor-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.editor-shot { margin: var(--s7) 0 0; }
+.editor-shot img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+.editor-shot figcaption { margin-top: var(--s3); color: var(--ink-2); font-size: var(--step--1); max-width: 70ch; }
+@media (max-width: 760px) { .editor-shot { overflow-x: auto; } .editor-shot img { width: 900px; max-width: none; } }
