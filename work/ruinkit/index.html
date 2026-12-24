@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b100f">
+<link rel="preload" href="../../assets/fonts/bricolage-grotesque-opsz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/martian-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="../../assets/js/site.js"></script>
+
+<link rel="stylesheet" href="../../assets/css/home.css">
+<title>RuinKit · Jaume Marín</title>
+<meta name="description" content="RuinKit: a bake pipeline for modular stone assets inside Unreal Engine 5.9. Dense mesh in, game-ready low poly out. GPU 31.2 to 16.6 ms on the same view, 1,896,332 to 14,800 triangles in the kit.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RuinKit · Jaume Marín">
+<meta property="og:description" content="RuinKit: a bake pipeline for modular stone assets inside Unreal Engine 5.9. Dense mesh in, game-ready low poly out. GPU 31.2 to 16.6 ms on the same view, 1,896,332 to 14,800 triangles in the kit.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://lordmarin03.github.io/work/ruinkit/">
+<meta property="og:url" content="https://lordmarin03.github.io/work/ruinkit/">
+<meta property="og:image" content="https://lordmarin03.github.io/assets/img/og/ruinkit.jpg">
+</head>
+<body class="ruinkit">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="wordmark" href="../../" rel="home">Jaume Marín</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="../../#about">About</a></li>
+      <li><a href="../../#work">Work</a></li>
+      <li><a class="key" href="https://www.linkedin.com/in/jaume-mar%C3%ADn-86036927a" rel="me">LinkedIn</a></li>
+    </ul>
+  </nav>
+</header>
+
+
+<main id="main">
+  <section class="titlepage">
+    <div class="wrap">
+      <p class="crumbs"><a href="../../#work">Work</a> / RuinKit</p>
+      <h1>RuinKit</h1>
+      <p class="lede">A bake pipeline for modular stone assets that runs entirely in Unreal Engine 5.9. A dense source mesh goes in; a low poly with UVs, normal map, packed masks, LODs, collision and material comes out, from one command. The kit is then assembled into a small ruin and measured there.</p>
+      <dl class="spec">
+        <dt>Role</dt><dd>Brief, budgets and review. Implemented with Claude Code sessions that I directed.</dd>
+        <dt>Engine</dt><dd>Unreal Engine 5.9, Python, Geometry Script, HLSL</dd>
+        <dt>Content</dt><dd>7 modular assets, 93 pieces in the level</dd>
+        <dt>Sources</dt><dd>Procedural high-poly stones standing in for a sculpt. Nothing is hand sculpted.</dd>
+        <dt>Tests</dt><dd>8 unit tests on the texture and LOD maths, run outside the engine</dd>
+        <dt>Measured on</dt><dd>RTX 2060, 1920×1080, game mode, median of the last 500 frames, mean of 2 runs</dd>
+      </dl>
+    </div>
+    <figure class="title-shot">
+      <picture><source type="image/avif" srcset="../../assets/img/ruinkit/hero-960.avif 960w, ../../assets/img/ruinkit/hero-1600.avif 1600w, ../../assets/img/ruinkit/hero-1920.avif 1920w" sizes="100vw"><img src="../../assets/img/ruinkit/hero-1920.webp" srcset="../../assets/img/ruinkit/hero-960.webp 960w, ../../assets/img/ruinkit/hero-1600.webp 1600w, ../../assets/img/ruinkit/hero-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Stone ruin in Unreal: broken walls, an arch over a short flight of steps, fluted pillars and moss on the floor." loading="eager" decoding="async" ></picture>
+    </figure>
+  </section>
+
+  <section class="measure" aria-labelledby="measure-title">
+    <h2 class="visually-hidden" id="measure-title">GPU time for the same view: 31.2 ms with the source meshes, 16.6 ms with the baked kit</h2>
+    <p class="measure-figure" aria-hidden="true"><span class="from">31.2</span><span class="arrow">→</span><span class="to">16.6</span></p>
+    <div class="measure-text">
+      <p class="measure-unit">ms of GPU time, same view</p>
+      <p class="measure-cond">Same camera and the same clay material, with the source meshes and with the baked kit. Only the geometry changes.</p>
+    </div>
+    <dl class="measure-more">
+      <div><dt>Depth prepass and base pass</dt><dd><b>11.5 → 0.4 ms</b> where the geometry is drawn</dd></div>
+      <div><dt>Triangles, whole kit at LOD0</dt><dd><b>1,896,332 → 14,800</b></dd></div>
+      <div><dt>Triangles drawn per frame</dt><dd><b>45.6 M → 0.22 M</b> all passes</dd></div>
+      <div><dt>Average surface error</dt><dd><b>0.19–0.36 cm</b> worst point 4.3 cm, on the arch</dd></div>
+    </dl>
+  </section>
+
+  <section class="sentinel-report rk-compare" aria-labelledby="compare-title">
+    <div class="report-copy">
+      <h2 id="compare-title">Hundreds of thousands of triangles, back as a texture</h2>
+      <p class="rk-p">Drag across the frame: the source meshes on one side, the baked low poly on the other, same camera. Most of the source’s triangles sat in detail smaller than a centimetre, which a normal map carries for free.</p>
+      <p class="rk-p">The whole kit bakes in <b>8 min 45 s</b>, at 4 samples per texel and 24 occlusion rays.</p>
+    </div>
+    <figure class="compare" data-sweep>
+      <picture><source type="image/avif" srcset="../../assets/img/ruinkit/cmp-high-960.avif 960w, ../../assets/img/ruinkit/cmp-high-1600.avif 1600w" sizes="(max-width: 760px) 92vw, 58vw"><img src="../../assets/img/ruinkit/cmp-high-1600.webp" srcset="../../assets/img/ruinkit/cmp-high-960.webp 960w, ../../assets/img/ruinkit/cmp-high-1600.webp 1600w" sizes="(max-width: 760px) 92vw, 58vw" width="1600" height="900" alt="Clay render of the ruin with the dense source meshes." loading="lazy" decoding="async" ></picture>
+      <div class="after"><picture><source type="image/avif" srcset="../../assets/img/ruinkit/cmp-baked-960.avif 960w, ../../assets/img/ruinkit/cmp-baked-1600.avif 1600w" sizes="(max-width: 760px) 92vw, 58vw"><img src="../../assets/img/ruinkit/cmp-baked-1600.webp" srcset="../../assets/img/ruinkit/cmp-baked-960.webp 960w, ../../assets/img/ruinkit/cmp-baked-1600.webp 1600w" sizes="(max-width: 760px) 92vw, 58vw" width="1600" height="900" alt="The same camera with the baked low poly and its normal map." loading="lazy" decoding="async" ></picture></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Before and after: drag to compare the source meshes with the baked low poly">
+      <div class="handle" aria-hidden="true"></div>
+      <span class="tag l">Source</span><span class="tag r">Baked</span>
+    </figure>
+  </section>
+
+  <section class="rk-wide" aria-labelledby="split-title">
+    <h2 id="split-title" class="visually-hidden">Three slices of one frame</h2>
+    <figure>
+      <picture><source type="image/avif" srcset="../../assets/img/ruinkit/split-960.avif 960w, ../../assets/img/ruinkit/split-1600.avif 1600w" sizes="100vw"><img src="../../assets/img/ruinkit/split-1600.webp" srcset="../../assets/img/ruinkit/split-960.webp 960w, ../../assets/img/ruinkit/split-1600.webp 1600w" sizes="100vw" width="1600" height="900" alt="Clay render in three slices: source meshes, low poly without normal map, low poly with the baked normal map." loading="lazy" decoding="async" ></picture>
+      <figcaption>One frame in three slices: source meshes, low poly without its normal map, low poly with it.</figcaption>
+    </figure>
+  </section>
+
+  <section class="chart sentinel-flow" aria-labelledby="flow-title">
+    <div class="chart-copy">
+      <h2 id="flow-title">One command per asset</h2>
+      <p>Each asset used to need the same manual chain: retopology, unwrap, bake, channel packing, LODs, import settings. It is slow, and it is where texel density and naming drift apart between assets.</p>
+    </div>
+    <ol class="flow">
+      <li><b>Close the joints first</b><span>A morphological close fills the mortar gaps before decimation, so triangles go to the silhouette. The joints come back in the normal map.</span></li>
+      <li><b>Budgets as data</b><span>A JSON file sets triangles, LOD ratios and a target of 5.12 px/cm. Texture size comes from surface area; the kit lands between 5.72 and 7.0 px/cm.</span></li>
+      <li><b>One bake, two textures</b><span>A tangent-space normal map, plus one packed mask: ambient occlusion, curvature and a tone ID per stone.</span></li>
+      <li><b>One master material</b><span>Curvature separates exposed edges from joints that hold dirt. Moss looks for sheltered surfaces that face up. Damp rises from the ground.</span></li>
+      <li><b>295 pixel instructions</b><span>The engine’s DefaultMaterial compiles to 300 on the same version. World-space layers use one dominant-axis projection instead of a three-sample triplanar.</span></li>
+    </ol>
+  </section>
+
+  <section class="diptych" aria-labelledby="maps-title">
+    <div class="diptych-copy">
+      <h2 id="maps-title">What the bake writes</h2>
+      <p>Occlusion, curvature and a stone ID packed into one mask, and a normal map. The masks are what drive the weathering, so they matter more than the triangle count.</p>
+      <p>The stone ID bake still misses in places, visible as black patches. The shader gives those texels a middle tone, which hides them but does not fix the bake.</p>
+    </div>
+    <figure class="rk-maps">
+      <picture><source type="image/avif" srcset="../../assets/img/ruinkit/maps-700.avif 700w, ../../assets/img/ruinkit/maps-1400.avif 1400w" sizes="(max-width: 760px) 92vw, 46vw"><img src="../../assets/img/ruinkit/maps-1400.webp" srcset="../../assets/img/ruinkit/maps-700.webp 700w, ../../assets/img/ruinkit/maps-1400.webp 1400w" sizes="(max-width: 760px) 92vw, 46vw" width="1400" height="1400" alt="Baked textures of the wall: occlusion, curvature, stone ID and normal map." loading="lazy" decoding="async" ></picture>
+    </figure>
+  </section>
+
+  <section class="rk-wide" aria-labelledby="weather-title">
+    <h2 id="weather-title">Two parameters for the whole level</h2>
+    <figure>
+      <div class="frame clip" data-anim="../../assets/img/ruinkit/anim-weathering.webp"><picture><source type="image/avif" srcset="../../assets/img/ruinkit/hero-960.avif 960w, ../../assets/img/ruinkit/hero-1600.avif 1600w, ../../assets/img/ruinkit/hero-1920.avif 1920w" sizes="100vw"><img src="../../assets/img/ruinkit/hero-1920.webp" srcset="../../assets/img/ruinkit/hero-960.webp 960w, ../../assets/img/ruinkit/hero-1600.webp 1600w, ../../assets/img/ruinkit/hero-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="The same ruin going from dry stone to damp and covered in moss, driven by two parameters." loading="lazy" decoding="async" ></picture></div>
+      <figcaption>Dry stone to damp and covered in moss. Moss is compared with a height map so its border breaks into cushions.</figcaption>
+    </figure>
+    <div class="rk-trio">
+      <figure><picture><source type="image/avif" srcset="../../assets/img/ruinkit/door-960.avif 960w, ../../assets/img/ruinkit/door-1600.avif 1600w" sizes="(max-width: 760px) 92vw, 31vw"><img src="../../assets/img/ruinkit/door-1600.webp" srcset="../../assets/img/ruinkit/door-960.webp 960w, ../../assets/img/ruinkit/door-1600.webp 1600w" sizes="(max-width: 760px) 92vw, 31vw" width="1600" height="900" alt="Close view of the arch over the steps." loading="lazy" decoding="async" ></picture></figure>
+      <figure><picture><source type="image/avif" srcset="../../assets/img/ruinkit/pillar-960.avif 960w, ../../assets/img/ruinkit/pillar-1600.avif 1600w" sizes="(max-width: 760px) 92vw, 31vw"><img src="../../assets/img/ruinkit/pillar-1600.webp" srcset="../../assets/img/ruinkit/pillar-960.webp 960w, ../../assets/img/ruinkit/pillar-1600.webp 1600w" sizes="(max-width: 760px) 92vw, 31vw" width="1600" height="900" alt="Close view of a fluted pillar and fallen stones." loading="lazy" decoding="async" ></picture></figure>
+      <figure><picture><source type="image/avif" srcset="../../assets/img/ruinkit/ground-960.avif 960w, ../../assets/img/ruinkit/ground-1600.avif 1600w" sizes="(max-width: 760px) 92vw, 31vw"><img src="../../assets/img/ruinkit/ground-1600.webp" srcset="../../assets/img/ruinkit/ground-960.webp 960w, ../../assets/img/ruinkit/ground-1600.webp 1600w" sizes="(max-width: 760px) 92vw, 31vw" width="1600" height="900" alt="Close view of a fallen column on the mossy floor." loading="lazy" decoding="async" ></picture></figure>
+    </div>
+  </section>
+
+  <section class="rk-nanite" aria-labelledby="nanite-title">
+    <h2 id="nanite-title">What about Nanite?</h2>
+    <p class="rk-p">The obvious question is whether Nanite makes the bake unnecessary, so I measured it. Same view, same clay material, only the geometry changes.</p>
+    <div class="table-scroll" tabindex="0"><table class="data">
+      <caption>RTX 2060, 1920×1080</caption>
+      <thead><tr><th>Geometry</th><th class="m">GPU</th><th class="m">Triangles, classic pipeline</th><th class="m">Draw calls</th></tr></thead>
+      <tbody>
+        <tr><td>Source meshes, Nanite off</td><td class="m">31.2 ms</td><td class="m">45,634,176</td><td class="m">107</td></tr>
+        <tr><td>Source meshes, Nanite on</td><td class="m">19.0 ms</td><td class="m">not comparable</td><td class="m">78</td></tr>
+        <tr><td>Baked kit</td><td class="m"><strong>16.6 ms</strong></td><td class="m">223,747</td><td class="m">106</td></tr>
+        <tr><td>Baked kit, final stone material</td><td class="m">16.9 ms</td><td class="m">223,747</td><td class="m">106</td></tr>
+      </tbody>
+    </table></div>
+    <p class="rk-p">Nanite recovers most of the cost without any bake. In this view the baked kit is still 2.3 ms cheaper, it works on targets without Nanite, and its masks drive the weathering. Of the remaining 16.6 ms, 6.6 are Temporal Super Resolution and about 5 are Lumen, both at default quality: the next saving is in those settings, not in the meshes.</p>
+  </section>
+
+  <section class="terms" aria-labelledby="lessons-title">
+    <ol class="terms-list">
+      <li><h3>Read results back, not parameters.</h3><p>Geometry Script’s Nanite option was ignored without a warning. The profile gave it away: no Nanite pass and 46 million triangles.</p></li>
+      <li><h3>A black texture is not an error.</h3><p>Packing masks before the source textures finish building writes black silently. The tool now probes pixels and stops if the pack is empty.</p></li>
+      <li><h3>Overwriting loaded assets keeps the old one.</h3><p>Re-baked normals stopped matching new UVs until generated assets were removed before start-up.</p></li>
+      <li><h3>Skylights need ticks.</h3><p>A blocking script never advances the world, so captures had black shadows. Captures now run across editor ticks.</p></li>
+    </ol>
+    <h2 id="lessons-title">What I learned about UE 5.9</h2>
+  </section>
+
+  <section class="close" aria-labelledby="next-title">
+    <h2 id="next-title">Next: the same command on a real sculpt.</h2>
+    <p>The sources are procedural and share one kind of shape. The next step is a real sculpt, with a bake distance that varies per region.</p>
+    <div class="actions">
+      <a class="btn dark" href="../../#work"><span>Back to all work</span></a>
+      <a class="link" href="https://www.linkedin.com/in/jaume-mar%C3%ADn-86036927a" rel="me">LinkedIn</a>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <p>Built by hand with HTML, CSS and a few hundred lines of JavaScript. No framework, no tracking. This load: <span data-live-weight>measuring…</span>. Press F1 for the full breakdown.</p>
+    <p>Type: Bricolage Grotesque and Martian Mono (SIL OFL). Card art: public domain, The Metropolitan Museum of Art Open Access (CC0).</p>
+  </div>
+</footer>
+
+</body>
+</html>

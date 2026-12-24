@@ -41,7 +41,8 @@
 
 
 <main id="main">
-    <section class="scene" aria-labelledby="hero-title" data-art="assets/img/card-arena/art-cinder-512.webp">
+  
+  <section class="scene" aria-labelledby="hero-title" data-art="assets/img/card-arena/art-cinder-512.webp">
     <div class="stage">
       <picture class="plate">
         <source media="(max-width: 760px)" type="image/avif" srcset="assets/img/card-arena/table-tall-720.avif">
@@ -65,7 +66,8 @@
     </div>
   </section>
 
-    <section class="about" id="about" aria-labelledby="about-title">
+  
+  <section class="about" id="about" aria-labelledby="about-title">
     <h2 id="about-title">Hi, I’m Jaume.</h2>
     <div class="about-body">
       <p class="big">I’m a technical artist at Zitro Games in Barcelona. I don’t paint: I take finished art and make it fit the engine, the budget and the platform.</p>
@@ -82,7 +84,8 @@
     </div>
   </section>
 
-    <section class="work" id="work" aria-labelledby="work-title">
+  
+  <section class="work" id="work" aria-labelledby="work-title">
     <header class="work-head"><h2 id="work-title">Work</h2><p>Personal projects in Godot and Unreal, each broken down piece by piece with its before and after.</p></header>
     <article class="feature" id="card-arena" aria-labelledby="ca-title">
     <a class="feature-link" href="work/card-arena/" tabindex="-1" aria-hidden="true">
@@ -123,6 +126,25 @@
       </div>
     </div>
     </article>
+    <article class="feature" id="ruinkit" aria-labelledby="rk-title">
+    <a class="feature-link" href="work/ruinkit/" tabindex="-1" aria-hidden="true">
+    <figure class="feature-shot" data-reveal>
+      <picture><source type="image/avif" srcset="assets/img/ruinkit/hero-960.avif 960w, assets/img/ruinkit/hero-1600.avif 1600w, assets/img/ruinkit/hero-1920.avif 1920w" sizes="100vw"><img src="assets/img/ruinkit/hero-1920.webp" srcset="assets/img/ruinkit/hero-960.webp 960w, assets/img/ruinkit/hero-1600.webp 1600w, assets/img/ruinkit/hero-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="RuinKit: a stone ruin in Unreal, broken walls, an arch over steps, fluted pillars and moss on the floor." loading="lazy" decoding="async" ></picture>
+    </figure>
+    </a>
+    <div class="feature-copy">
+      <h3 id="rk-title">RuinKit</h3>
+      <p>A bake pipeline for modular stone assets inside Unreal Engine 5.9: dense mesh in, game-ready low poly with maps, LODs, collision and material out, from one command. Same view, GPU 31.2 → 16.6 ms; triangles in the kit 1,896,332 → 14,800.</p>
+      <dl class="spec">
+        <dt>Role</dt><dd>Brief, budgets and review, built with Claude Code</dd>
+        <dt>Engine</dt><dd>Unreal 5.9, Python, Geometry Script, HLSL</dd>
+        <dt>Status</dt><dd>7 assets, procedural sources, measured</dd>
+      </dl>
+      <div class="actions">
+        <a class="btn" href="work/ruinkit/"><span>Read the breakdown</span></a>
+      </div>
+    </div>
+    </article>
     <article class="feature tool" id="asset-sentinel" aria-labelledby="as-title">
     <a class="feature-link" href="work/asset-sentinel/" tabindex="-1" aria-hidden="true"><p class="feature-type"><span class="from">17.8</span><span class="arrow">→</span><span class="to">4.0</span><small>MB of textures</small></p></a>
     <div class="feature-copy">
@@ -144,7 +166,8 @@
   </section>
 
 
-    <section class="terms" aria-labelledby="how-title">
+  
+  <section class="terms" aria-labelledby="how-title">
     <ol class="terms-list">
       <li><h3>An effect costs nothing when it isn’t playing.</h3><p>Every VFX hides and frees itself when it ends. The board wipe’s 8.3 MB copy only exists while the wave is on screen. <a href="work/card-arena/#vfx">The VFX</a></p></li>
       <li><h3>Rules are data, not code.</h3><p>Naming rules, card stats and colour grading live in data files, so a designer edits a card without opening a scene. <a href="work/card-arena/#pipeline">The pipeline</a></p></li>

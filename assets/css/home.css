@@ -342,3 +342,26 @@ body.sentinel .close .btn.dark { background: #0d1a08; }
 .editor-shot img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
 .editor-shot figcaption { margin-top: var(--s3); color: var(--ink-2); font-size: var(--step--1); max-width: 70ch; }
 @media (max-width: 760px) { .editor-shot { overflow-x: auto; } .editor-shot img { width: 900px; max-width: none; } }
+
+/* ---------- RuinKit: piedra caliza y musgo ---------- */
+body.ruinkit { --brass: #d9b37a; --brass-2: #e8c995; }
+body.ruinkit .close { color: #1d160b; }
+body.ruinkit .close .btn.dark { background: #1d160b; }
+.rk-p { color: var(--ink-2); max-width: 60ch; margin-top: var(--s5); }
+.rk-p b { color: var(--ink); font-weight: 500; }
+.rk-compare { align-items: center; }
+.rk-compare .compare { margin: 0; }
+.rk-wide { padding: clamp(var(--s9), 10vw, 180px) var(--gutter) 0; }
+.rk-wide h2 { font-size: var(--step-4); font-weight: 460; letter-spacing: -0.045em; line-height: 0.95; max-width: 14ch; margin-bottom: var(--s7); }
+.rk-wide figure { margin: 0; }
+.rk-wide img { width: 100%; height: auto; border-radius: 6px; display: block; }
+.rk-wide figcaption { margin-top: var(--s3); color: var(--ink-2); font-size: var(--step--1); max-width: 70ch; }
+.rk-wide .frame.clip { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: var(--graphite-2); }
+.rk-wide .frame.clip img { height: 100%; object-fit: cover; }
+.rk-trio { margin-top: var(--s6); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+.rk-maps { margin: 0; }
+.rk-maps img { width: 100%; height: auto; border-radius: 6px; }
+.rk-nanite { padding: clamp(var(--s9), 10vw, 180px) var(--gutter); }
+.rk-nanite h2 { font-size: var(--step-4); font-weight: 460; letter-spacing: -0.045em; line-height: 0.95; }
+.rk-nanite .table-scroll { margin-top: var(--s7); max-width: 1100px; }
+@media (max-width: 760px) { .rk-trio { grid-template-columns: minmax(0, 1fr); } }

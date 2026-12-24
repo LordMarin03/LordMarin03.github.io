@@ -55,7 +55,8 @@
   </section>
   <figure class="title-shot"><picture><source type="image/avif" srcset="../../assets/img/card-arena/table-1280.avif 1280w, ../../assets/img/card-arena/table-1920.avif 1920w" sizes="100vw"><img src="../../assets/img/card-arena/table-1920.webp" srcset="../../assets/img/card-arena/table-1280.webp 1280w, ../../assets/img/card-arena/table-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="The Card Arena table rendered in Godot: green felt in a wooden frame, two candles, a hand of five cards, a bowl and a pocket watch." loading="eager" decoding="async" ></picture></figure>
 
-    <section class="measure" aria-labelledby="measure-title">
+  
+  <section class="measure" aria-labelledby="measure-title">
     <h2 class="visually-hidden" id="measure-title">Draw calls for a hand of five cards: 75 before, 29 after</h2>
     <p class="measure-figure" aria-hidden="true"><span class="from">75</span><span class="arrow">→</span><span class="to" data-count-from="75" data-count-to="29">29</span></p>
     <div class="measure-text">
@@ -69,7 +70,8 @@
     </dl>
   </section>
 
-    <section class="diptych" aria-labelledby="foil-hl-title">
+  
+  <section class="diptych" aria-labelledby="foil-hl-title">
     <div class="diptych-copy">
       <h2 id="foil-hl-title">Foil in one surface shader</h2>
       <p>The art sits under the frame like a window: it shifts by <i>d·(x, y)/z</i> as the card tilts, while the frame stays on top. A cosine-palette rainbow and a light band share one phase, so they always agree.</p>
@@ -85,7 +87,8 @@
     </figure>
   </section>
 
-    <section class="film" aria-labelledby="wipe-title">
+  
+  <section class="film" aria-labelledby="wipe-title">
     <div class="film-frame frame" data-anim="../../assets/img/card-arena/anim-wipe.webp">
       <picture><source type="image/avif" srcset="../../assets/img/card-arena/wipe-b-640.avif 640w, ../../assets/img/card-arena/wipe-b-1280.avif 1280w, ../../assets/img/card-arena/wipe-b-1920.avif 1920w" sizes="100vw"><img src="../../assets/img/card-arena/wipe-b-1920.webp" srcset="../../assets/img/card-arena/wipe-b-640.webp 640w, ../../assets/img/card-arena/wipe-b-1280.webp 1280w, ../../assets/img/card-arena/wipe-b-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A shockwave crosses the board, bending the image and burning each card as it reaches it." loading="lazy" decoding="async" ></picture>
     </div>
@@ -107,7 +110,8 @@
     </figure>
   </section>
 
-    <section class="range" id="pieces" aria-labelledby="range-title">
+  
+  <section class="range" id="pieces" aria-labelledby="range-title">
     <h2 id="range-title">Nine pieces, one table</h2>
     <p class="range-lede">The full breakdown follows. Jump to a piece:</p>
     <div class="index">
@@ -156,7 +160,8 @@
     </nav>
 
     <div class="chapters">
-            <section class="chapter" id="play" aria-labelledby="play-title">
+      
+      <section class="chapter" id="play" aria-labelledby="play-title">
         <header><p class="no">00</p><h2 id="play-title">Play it in the browser</h2></header>
         <p class="standfirst">The live build. Hover a card to tilt it and see the foil. <code>S</code> summons the hand, <code>D</code> dissolves a card, <code>W</code> casts the board wipe from the mouse, <code>B</code> switches optimised and unoptimised faces, <code>F1</code> shows the performance overlay.</p>
         <div class="demo" data-src="../../demo/card-arena/index.html" data-title="Card Arena, playable demo">
@@ -170,7 +175,8 @@
         <p class="demo-note">The first one or two seconds stutter while the browser compiles shaders. After that it holds steady at 0.3–0.6 ms of render CPU per frame.</p>
       </section>
 
-            <section class="chapter" id="naming" aria-labelledby="naming-title">
+      
+      <section class="chapter" id="naming" aria-labelledby="naming-title">
         <header><p class="no">01 · Tool</p><h2 id="naming-title">Naming validator</h2></header>
         <p class="standfirst">Windows paths are case-insensitive; the web build is not. A scene that loads <code>res://Art/Card.png</code> when the file is <code>art/card.png</code> works on the artist’s machine and breaks in the browser, late and with no clear culprit.</p>
         <h3>Approach</h3>
@@ -190,7 +196,8 @@
         </table></div>
       </section>
 
-            <section class="chapter" id="foil" aria-labelledby="foil-title">
+      
+      <section class="chapter" id="foil" aria-labelledby="foil-title">
         <header><p class="no">02 · Shader</p><h2 id="foil-title">Holographic foil with parallax</h2></header>
         <p class="standfirst">A foil card has to change as it tilts: the rainbow slides, light sweeps across it, and the art sits beneath the frame. On WebGL 2 there are no screen-space reflections or cheap probes, and it may not cost a single extra draw call.</p>
         <figure class="compare tall">
@@ -230,7 +237,8 @@ float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
         <p>About 0.5% of a 60 FPS frame on a desktop GPU, three texture reads per pixel, and two draw calls per card, the same as a standard material. A generic slider panel reads the shader’s uniforms and builds one slider per <code>hint_range</code> (15 here) with a before/after toggle, and I reused it for every effect after this one.</p>
       </section>
 
-            <section class="chapter" id="pipeline" aria-labelledby="pipeline-title">
+      
+      <section class="chapter" id="pipeline" aria-labelledby="pipeline-title">
         <header><p class="no">03 · Pipeline</p><h2 id="pipeline-title">Card pipeline: data, art, atlas</h2></header>
         <p class="standfirst">Ten original cards had to reach the table from data, with no third-party or AI art, and as cheaply as possible on the web. The first version drew every text with a <code>Label3D</code>: 75 draw calls for a hand of five, 61% of them text.</p>
         <figure class="compare">
@@ -278,7 +286,8 @@ float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
         <p>The gain is in draw calls, not memory: the compressed atlas costs about what the loose art and glyphs saved. On WebGL each draw call is CPU time, so it grows with every card on the table: 20 cards would be about 320 draw calls without the atlas and about 120 with it.</p>
       </section>
 
-            <section class="chapter" id="vfx" aria-labelledby="vfx-title">
+      
+      <section class="chapter" id="vfx" aria-labelledby="vfx-title">
         <header><p class="no">04 · VFX</p><h2 id="vfx-title">Dissolve, summon and board wipe</h2></header>
         <p class="standfirst">Three moments with visual weight, under four constraints: everything runs on WebGL 2 (no compute, no CompositorEffect, no reliable GPU particles), the cards keep their one shared material, the cost outside an effect is zero, and every effect has sliders and a before view.</p>
 
@@ -342,7 +351,8 @@ float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
         </div>
       </section>
 
-            <section class="chapter" id="perf" aria-labelledby="perf-title">
+      
+      <section class="chapter" id="perf" aria-labelledby="perf-title">
         <header><p class="no">05 · Optimisation</p><h2 id="perf-title">Performance overlay</h2></header>
         <p class="standfirst">Earlier pieces claim “this saves draw calls” or “this costs nothing”. That has to be visible in game, on one key, and the instrument must not distort what it measures.</p>
         <figure class="compare">
@@ -370,7 +380,8 @@ float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
         <p>The saving is on the CPU, in draw calls, which is exactly what costs most on WebGL. The GPU barely moves because five cards at 1080p are not the bottleneck. The overlay itself costs 105–129 µs per text update and 6 draw calls to draw its glyphs, so <code>F1</code> hides it completely and a hidden overlay does not update.</p>
       </section>
 
-            <section class="chapter" id="polish" aria-labelledby="polish-title">
+      
+      <section class="chapter" id="polish" aria-labelledby="polish-title">
         <header><p class="no">06 · Shader</p><h2 id="polish-title">Card polish</h2></header>
         <p class="standfirst">The cards worked technically but looked like flat coloured rectangles. They had to read as physical objects without breaking the shared material, the atlas or the draw-call budget.</p>
         <figure class="compare">
@@ -404,7 +415,8 @@ float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
         </table></div>
       </section>
 
-            <section class="chapter" id="scene" aria-labelledby="scene-title">
+      
+      <section class="chapter" id="scene" aria-labelledby="scene-title">
         <header><p class="no">07 · Scene and web</p><h2 id="scene-title">Scene and web build</h2></header>
         <p class="standfirst">The table was a grey plane with ten rectangles. A screenshot had to look like a game without breaking the web build, where every light that touches an object draws it again and the download counts as much as the milliseconds.</p>
         <figure class="wide">
@@ -446,7 +458,8 @@ float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
         </div>
       </section>
 
-            <section class="chapter" id="readability" aria-labelledby="readability-title">
+      
+      <section class="chapter" id="readability" aria-labelledby="readability-title">
         <header><p class="no">08 · Art direction</p><h2 id="readability-title">Card readability</h2></header>
         <p class="standfirst">The scene was technically complete, but the cards, the thing it exists to show, each took 1.5% of the screen, lay flat on the felt and used Godot’s default font. At a normal distance the rules text could not be read.</p>
         <figure class="compare">
@@ -485,7 +498,8 @@ float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
         <p class="fine">The playable demo above is still the previous build: the new one waits for a check on a real GPU.</p>
       </section>
 
-            <section class="chapter" id="unreal" aria-labelledby="unreal-title">
+      
+      <section class="chapter" id="unreal" aria-labelledby="unreal-title">
         <header><p class="no">09 · Technical test</p><h2 id="unreal-title">Unreal port</h2></header>
         <p class="standfirst">Most studio job posts ask for Unreal materials and HLSL. So the foil and the dissolve were rebuilt in Unreal Engine 5.9 as a technical test: same math, one shared material for every card, and no hand-pasted code.</p>
         <figure class="wide">
@@ -523,7 +537,8 @@ float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
         <p class="fine">Compiles without warnings in fxc (SM5) and dxc (SM6), 0 errors in Unreal 5.9.</p>
       </section>
 
-            <section class="chapter" id="credits" aria-labelledby="credits-title">
+      
+      <section class="chapter" id="credits" aria-labelledby="credits-title">
         <header><h2 id="credits-title">Credits</h2></header>
         <p class="standfirst">All card art is public domain (CC0) from The Metropolitan Museum of Art’s Open Access programme, cropped, resized and colour-graded. Nothing was painted over or generated.</p>
         <div class="table-scroll" tabindex="0"><table class="data">
