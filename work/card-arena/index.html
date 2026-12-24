@@ -43,9 +43,9 @@
     <div class="wrap">
       <p class="crumbs"><a href="../../#work">Work</a> / Card Arena</p>
       <h1>Card Arena</h1>
-      <p class="lede">A small 3D card table in Godot 4 that runs in the browser. I built it in my spare time to show the full technical art loop: a shader, a tool, VFX and optimisation, each one measured before and after.</p>
+      <p class="lede">A small 3D card table in Godot 4 that runs in the browser. Made in my spare time to show the full technical art loop: a shader, a tool, VFX and optimisation, each one measured before and after.</p>
       <dl class="spec">
-        <dt>Role</dt><dd>Solo: shaders, tools, VFX, scene and web build. The paintings are public domain.</dd>
+        <dt>Role</dt><dd>Direction and validation. Implemented with Claude Code sessions that I directed. The paintings are public domain.</dd>
         <dt>Engine</dt><dd>Godot 4.7, Compatibility renderer (OpenGL 3.3 on desktop, WebGL 2 on the web)</dd>
         <dt>Languages</dt><dd>GDScript, Godot Shading Language</dd>
         <dt>Measured on</dt><dd>RTX 2060 at 1080p, vsync off, medians over 200–600 frames. Web: Chromium, WebGL 2 over D3D11.</dd>
@@ -210,7 +210,7 @@
         <h3>Approach: one surface shader, four steps</h3>
         <ol class="steps">
           <li><strong>View direction in the card’s own space.</strong> <code>VIEW</code>, <code>TANGENT</code>, <code>BINORMAL</code> and <code>NORMAL</code> are all in view space, so dotting <code>VIEW</code> with each axis gives the direction to the camera in the card’s basis. From there, the effect only depends on how tilted the card is relative to the viewer.</li>
-          <li><strong>Window parallax.</strong> Art at depth <em>d</em> below the frame, seen at tilt (x, y, z), appears offset by <em>d·(x, y)/z</em> by similar triangles. I offset the art UVs by that much but cut the window with the un-offset UVs, so the frame stays on the surface and the art sits inside. <em>z</em> is clamped to 0.3 so grazing angles don’t explode.</li>
+          <li><strong>Window parallax.</strong> Art at depth <em>d</em> below the frame, seen at tilt (x, y, z), appears offset by <em>d·(x, y)/z</em> by similar triangles. The shader offsets the art UVs by that much but cuts the window with the un-offset UVs, so the frame stays on the surface and the art sits inside. <em>z</em> is clamped to 0.3 so grazing angles don’t explode.</li>
           <li><strong>Rainbow and light band.</strong> A cosine palette (three cosines a third of a turn apart) indexed by position along a diagonal plus view angle, so tilting slides the rainbow. A band of <code>cos</code> raised to a power sweeps with the same phase.</li>
           <li><strong>Glitter without time.</strong> Each noise texel has a fixed value; add the view phase and keep the fractional part, and different texels cross the threshold as the card tilts.</li>
         </ol>
@@ -219,7 +219,7 @@ vec2 art_uv = UV + depth * V.xy / max(V.z, 0.3);    // window parallax
 float phase = dot(UV, diag) + dot(V.xy, tilt_gain);
 vec3 rainbow = 0.5 + 0.5 * cos(TAU * (phase + vec3(0.0, 0.333, 0.667)));
 float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
-        <h3>What I fixed once I saw it on screen</h3>
+        <h3>What changed once I saw it on screen</h3>
         <ul>
           <li>The glitter looked like TV static. Mipmaps averaged the noise to about 0.5, which broke the threshold trick. Nearest filtering with no mipmaps, lower density, and glitter only inside the light band fixed it.</li>
           <li>The rainbow drowned the art. Outside the band only 8% remains.</li>
@@ -234,7 +234,7 @@ float band = pow(max(0.0, cos(TAU * phase * 0.5)), band_power);</code></pre>
             <tr><td>10 cards</td><td>1920×1080</td><td class="m">0.83 ms</td><td class="m">0.92 ms</td><td class="m"><strong>+0.09 ms</strong></td></tr>
           </tbody>
         </table></div>
-        <p>About 0.5% of a 60 FPS frame on a desktop GPU, three texture reads per pixel, and two draw calls per card, the same as a standard material. A generic slider panel reads the shader’s uniforms and builds one slider per <code>hint_range</code> (15 here) with a before/after toggle, and I reused it for every effect after this one.</p>
+        <p>About 0.5% of a 60 FPS frame on a desktop GPU, three texture reads per pixel, and two draw calls per card, the same as a standard material. A generic slider panel reads the shader’s uniforms and builds one slider per <code>hint_range</code> (15 here) with a before/after toggle, and it was reused for every effect after this one.</p>
       </section>
 
       
